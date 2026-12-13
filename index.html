@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Türkiye Enerji Kaynakları, Santraller ve Sürdürülebilirlik Atlası (ETKB · TEİAŞ · EPDK)</title>
+  <meta name="description" content="Türkiye'nin 81 ilindeki güneş, rüzgâr, hidroelektrik, jeotermal, termik, biyokütle ve nükleer elektrik santrallerini, kurulu güç dağılımını, kaynak avantaj-dezavantajlarını ve sürdürülebilirlik analizlerini sunan etkileşimli coğrafya atlası." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230B1118' stroke='%23F59E0B' stroke-width='2'/%3E%3Cpath d='M17.5 5.5L9.5 17.5H15.5L14.5 26.5L22.5 14.5H16.5L17.5 5.5Z' fill='%23F59E0B'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık ve Sekmeler -->
+    <header class="top-header">
+      <div class="brand-area">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>
+            <path d="M17.5 4.5L9.5 17.5H15.5L14.5 27.5L22.5 14.5H16.5L17.5 4.5Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="0.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Türkiye Enerji Kaynakları ve Sürdürülebilirlik Atlası</h1>
+          <p class="subtitle">Kaynak: T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ &amp; EPDK (Kasım 2026)</p>
+        </div>
+      </div>
+
+      <div class="header-metrics" aria-label="Ulusal Enerji Özeti">
+        <div class="metric-chip">
+          <span class="metric-label">Toplam Kurulu Güç</span>
+          <strong class="metric-val" id="hdr-total-mw">128.560 MW</strong>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">Toplam Santral</span>
+          <strong class="metric-val" id="hdr-total-plants">45.811</strong>
+        </div>
+        <div class="metric-chip metric-chip--accent">
+          <span class="metric-label">Yenilenebilir Payı</span>
+          <strong class="metric-val" id="hdr-ren-share">%63,2</strong>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="view-tabs" aria-label="Görünüm Sekmeleri">
+          <button type="button" class="tab-btn is-active" data-view="map" id="tab-map">
+            <span class="tab-icon" aria-hidden="true">🗺️</span> Harita &amp; İller
+          </button>
+          <button type="button" class="tab-btn" data-view="sources" id="tab-sources">
+            <span class="tab-icon" aria-hidden="true">⚖️</span> Kaynaklar (Artı/Eksi)
+          </button>
+          <button type="button" class="tab-btn" data-view="compare" id="tab-compare">
+            <span class="tab-icon" aria-hidden="true">📊</span> İl Karşılaştır
+          </button>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" title="Açık / Koyu Tema Değiştir" aria-label="Tema Değiştir">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SEKME 1: ETKİLEŞİMLİ HARİTA VE İL DETAY PANELİ -->
+    <main id="view-map" class="main-workspace is-visible">
+      <!-- Kontrol ve Filtre Çubuğu -->
+      <section class="control-bar" aria-label="Harita Filtreleri ve Arama">
+        <div class="search-wrap">
+          <label for="province-search" class="sr-only">İl veya santral ara</label>
+          <input
+            type="search"
+            id="province-search"
+            class="search-input"
+            placeholder="İl, plaka veya santral ara (ör. Konya, Atatürk, ZETES)..."
+            autocomplete="off"
+          />
+          <div id="search-results" class="search-dropdown" role="listbox" hidden></div>
+        </div>
+
+        <div class="filter-group">
+          <label for="region-filter" class="filter-label">Bölge:</label>
+          <select id="region-filter" class="select-input">
+            <option value="all">Tüm Bölgeler (81 İl)</option>
+            <option value="Marmara">Marmara (11 İl)</option>
+            <option value="Ege">Ege (8 İl)</option>
+            <option value="Akdeniz">Akdeniz (8 İl)</option>
+            <option value="İç Anadolu">İç Anadolu (13 İl)</option>
+            <option value="Karadeniz">Karadeniz (18 İl)</option>
+            <option value="Doğu Anadolu">Doğu Anadolu (14 İl)</option>
+            <option value="Güneydoğu Anadolu">Güneydoğu Anadolu (9 İl)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="map-layer-mode" class="filter-label">Harita Katmanı:</label>
+          <select id="map-layer-mode" class="select-input">
+            <option value="dominant">Baskın Enerji Kaynağı</option>
+            <option value="capacity">Kurulu Güç Yoğunluğu (MW)</option>
+            <option value="renewable">Yenilenebilir Enerji Payı (%)</option>
+            <option value="sustainability">Sürdürülebilirlik Skoru (0–100)</option>
+          </select>
+        </div>
+
+        <label class="toggle-chip" for="toggle-mega-pins">
+          <input type="checkbox" id="toggle-mega-pins" checked />
+          <span>Mega Santral İşaretçileri</span>
+        </label>
+      </section>
+
+      <!-- Kaynak Bazlı Hızlı Filtre Şeridi -->
+      <section class="source-filter-strip" aria-label="Enerji Kaynağı Filtresi">
+        <button type="button" class="source-pill is-active" data-source="all">Tüm Kaynaklar</button>
+        <button type="button" class="source-pill" data-source="hydro"><span class="dot" style="--c:#0EA5E9"></span>Hidroelektrik (HES)</button>
+        <button type="button" class="source-pill" data-source="solar"><span class="dot" style="--c:#F59E0B"></span>Güneş (GES)</button>
+        <button type="button" class="source-pill" data-source="wind"><span class="dot" style="--c:#10B981"></span>Rüzgâr (RES)</button>
+        <button type="button" class="source-pill" data-source="geothermal"><span class="dot" style="--c:#F97316"></span>Jeotermal (JES)</button>
+        <button type="button" class="source-pill" data-source="coal"><span class="dot" style="--c:#EF4444"></span>Termik – Kömür</button>
+        <button type="button" class="source-pill" data-source="gas"><span class="dot" style="--c:#64748B"></span>Termik – Doğal Gaz</button>
+        <button type="button" class="source-pill" data-source="biomass"><span class="dot" style="--c:#84CC16"></span>Biyokütle</button>
+        <button type="button" class="source-pill" data-source="nuclear"><span class="dot" style="--c:#06B6D4"></span>Nükleer</button>
+      </section>
+
+      <!-- Harita + Sağ İl Detay Paneli Grid -->
+      <div class="atlas-grid">
+        <!-- Harita Sütunu -->
+        <section class="map-column" aria-label="Türkiye Etkileşimli İller Haritası">
+          <div class="map-stage" id="map-stage">
+            <div class="map-toolbar">
+              <button type="button" class="map-ctrl-btn" id="zoom-in" title="Yakınlaştır">+</button>
+              <button type="button" class="map-ctrl-btn" id="zoom-out" title="Uzaklaştır">−</button>
+              <button type="button" class="map-ctrl-btn" id="zoom-reset" title="Haritayı Sıfırla">⟲</button>
+            </div>
+
+            <div class="map-status-badge" id="map-status-badge">
+              81 İl Gösteriliyor · Tıklayarak il detayını açın
+            </div>
+
+            <svg
+              id="turkey-svg"
+              viewBox="0 0 1000 450"
+              role="img"
+              aria-label="Türkiye 81 İl Enerji Haritası"
+            >
+              <defs>
+                <filter id="selected-glow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.55" />
+                </filter>
+              </defs>
+              <g id="map-viewport">
+                <g id="provinces-layer"></g>
+                <g id="labels-layer"></g>
+                <g id="pins-layer"></g>
+              </g>
+            </svg>
+
+            <!-- Yüzer Harita Tooltip -->
+            <div id="map-tooltip" class="map-tooltip" hidden></div>
+
+            <!-- Dinamik Harita Lejantı -->
+            <div id="map-legend" class="map-legend" aria-label="Harita Renk Açıklaması"></div>
+          </div>
+
+          <!-- Alt Ulusal Dağılım Özeti ve Hızlı İl Seçiciler -->
+          <div class="national-strip">
+            <div class="national-bar-header">
+              <h2>Türkiye Elektrik Kurulu Güç Dağılımı — 128.560 MW (TEİAŞ Kasım 2026)</h2>
+              <span class="gen-note">2025 Üretim Payı (ETKB): %33,3 Kömür · %22,3 Doğal Gaz · %15,7 Hidrolik · %11,9 Güneş · %10,8 Rüzgâr · %3,1 Jeotermal</span>
+            </div>
+            <div class="stacked-bar" id="national-stacked-bar" aria-label="Ulusal Kaynak Payları"></div>
+            <div class="quick-provinces">
+              <span class="quick-label">Öne Çıkan İller:</span>
+              <button type="button" class="quick-btn" data-province="İzmir">İzmir (RES #1)</button>
+              <button type="button" class="quick-btn" data-province="Konya">Konya (GES #1)</button>
+              <button type="button" class="quick-btn" data-province="Şanlıurfa">Şanlıurfa (HES #1)</button>
+              <button type="button" class="quick-btn" data-province="Aydın">Aydın (JES #1)</button>
+              <button type="button" class="quick-btn" data-province="Artvin">Artvin (Çoruh HES)</button>
+              <button type="button" class="quick-btn" data-province="Zonguldak">Zonguldak (Termik)</button>
+              <button type="button" class="quick-btn" data-province="Mersin">Mersin (Akkuyu NGS)</button>
+              <button type="button" class="quick-btn" data-province="Adana">Adana (Karma)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sağ İl Detay Paneli -->
+        <aside class="detail-panel" id="detail-panel" aria-live="polite" aria-label="Seçili İl Enerji ve Sürdürülebilirlik Detayları">
+          <!-- JS ile dinamik olarak doldurulur -->
+        </aside>
+      </div>
+    </main>
+
+    <!-- SEKME 2: KAYNAKLARIN AVANTAJ – DEZAVANTAJ REHBERİ -->
+    <section id="view-sources" class="secondary-view" hidden aria-label="Enerji Kaynakları Avantaj ve Dezavantaj Atlası">
+      <div class="section-intro">
+        <div>
+          <h2>Enerji Kaynaklarının Coğrafi Dağılımı, Avantajları ve Dezavantajları</h2>
+          <p>Her bir enerji kaynağının Türkiye'deki güncel kurulu gücü, kapasite faktörü, yaşam döngüsü karbon salımı (gCO₂eq/kWh), coğrafi yer seçimi ölçütleri ve sürdürülebilirlik dengesi.</p>
+        </div>
+      </div>
+      <div id="sources-grid" class="sources-cards-grid"></div>
+      <div class="comparison-table-card">
+        <h3>Karşılaştırmalı Teknik ve Çevresel Matris</h3>
+        <div class="table-scroll">
+          <table class="matrix-table" id="sources-matrix-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: İKİ İLİ YAN YANA KARŞILAŞTIRMA -->
+    <section id="view-compare" class="secondary-view" hidden aria-label="İki İli Karşılaştırma Modu">
+      <div class="section-intro compare-header">
+        <div>
+          <h2>İl Bazlı Enerji &amp; Sürdürülebilirlik Karşılaştırması</h2>
+          <p>Farklı coğrafi bölgelerdeki iki ili yan yana getirerek kurulu güç, kaynak karması, yenilenebilir payı ve sürdürülebilirlik profilini karşılaştırın.</p>
+        </div>
+        <div class="compare-presets">
+          <button type="button" class="preset-btn" data-a="Konya" data-b="İzmir">Konya vs İzmir</button>
+          <button type="button" class="preset-btn" data-a="Şanlıurfa" data-b="Zonguldak">Şanlıurfa vs Zonguldak</button>
+          <button type="button" class="preset-btn" data-a="Aydın" data-b="Çanakkale">Aydın vs Çanakkale</button>
+          <button type="button" class="preset-btn" data-a="Artvin" data-b="Muğla">Artvin vs Muğla</button>
+        </div>
+      </div>
+
+      <div class="compare-selectors">
+        <div class="compare-select-box">
+          <label for="compare-select-a">1. İl Seçimi</label>
+          <select id="compare-select-a" class="select-input"></select>
+        </div>
+        <div class="compare-vs" aria-hidden="true">VS</div>
+        <div class="compare-select-box">
+          <label for="compare-select-b">2. İl Seçimi</label>
+          <select id="compare-select-b" class="select-input"></select>
+        </div>
+      </div>
+
+      <div id="compare-results" class="compare-results-grid"></div>
+    </section>
+
+    <footer class="app-footer">
+      <p>Veri Kaynakları: T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ Kurulu Güç Raporları (Kasım 2026) ve EPDK Elektrik Piyasası Sektör Raporları (Eylül 2026).</p>
+      <p>Coğrafi Bilgi ve Sürdürülebilirlik Değerlendirmesi — 81 İl Tam Kapsam</p>
+    </footer>
+  </div>
+
+  <script src="js/atlas-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
