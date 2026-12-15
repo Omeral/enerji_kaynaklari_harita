@@ -20,12 +20,12 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>Türkiye Enerji Kaynakları ve Sürdürülebilirlik Atlası</h1>
-          <p class="subtitle">Kaynak: T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ &amp; EPDK (Kasım 2026)</p>
+          <h1 id="app-title">Türkiye Enerji Kaynakları ve Sürdürülebilirlik Atlası</h1>
+          <p class="subtitle" id="app-subtitle">Kaynak: T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ (Kasım 2026) &amp; EPDK (Eylül 2026)</p>
         </div>
       </div>
 
-      <div class="header-metrics" aria-label="Ulusal Enerji Özeti">
+      <div class="header-metrics" id="header-metrics" aria-label="Ulusal Enerji Özeti">
         <div class="metric-chip">
           <span class="metric-label">Toplam Kurulu Güç</span>
           <strong class="metric-val" id="hdr-total-mw">128.560 MW</strong>
@@ -51,6 +51,9 @@
           <button type="button" class="tab-btn" data-view="compare" id="tab-compare">
             <span class="tab-icon" aria-hidden="true">📊</span> İl Karşılaştır
           </button>
+          <button type="button" class="tab-btn" data-view="datasources" id="tab-datasources">
+            <span class="tab-icon" aria-hidden="true">🏛️</span> Veri Kaynakları
+          </button>
         </nav>
         <button type="button" class="theme-toggle" id="theme-toggle" title="Açık / Koyu Tema Değiştir" aria-label="Tema Değiştir">
           <span id="theme-icon">☀️</span>
@@ -60,15 +63,63 @@
 
     <!-- SEKME 1: ETKİLEŞİMLİ HARİTA VE İL DETAY PANELİ -->
     <main id="view-map" class="main-workspace is-visible">
+      <!-- Tematik Alan Seçici ve Güncel Resmî Kaynak Şeridi -->
+      <section class="domain-switcher-card" aria-label="Tematik Harita Alanları">
+        <div class="domain-nav" role="tablist" aria-label="Veri Kategorisi Seçimi">
+          <button type="button" class="domain-btn is-active" data-domain="energy" id="domain-btn-energy" role="tab" aria-selected="true">
+            <span class="domain-icon" aria-hidden="true">⚡</span>
+            <span class="domain-meta">
+              <strong>Enerji &amp; Santraller</strong>
+              <small>ETKB · TEİAŞ · EPDK</small>
+            </span>
+          </button>
+          <button type="button" class="domain-btn" data-domain="population" id="domain-btn-population" role="tab" aria-selected="false">
+            <span class="domain-icon" aria-hidden="true">👥</span>
+            <span class="domain-meta">
+              <strong>Nüfus &amp; Demografi</strong>
+              <small>TÜİK ADNKS · NVİGM · Bölgesel Veri</small>
+            </span>
+          </button>
+          <button type="button" class="domain-btn" data-domain="agriculture" id="domain-btn-agriculture" role="tab" aria-selected="false">
+            <span class="domain-icon" aria-hidden="true">🌾</span>
+            <span class="domain-meta">
+              <strong>Tarım &amp; Hayvancılık</strong>
+              <small>TÜİK · TOB · Bölgesel Veri</small>
+            </span>
+          </button>
+          <button type="button" class="domain-btn" data-domain="industry" id="domain-btn-industry" role="tab" aria-selected="false">
+            <span class="domain-icon" aria-hidden="true">🏭</span>
+            <span class="domain-meta">
+              <strong>Sanayi &amp; Ekonomi</strong>
+              <small>STB · TÜİK · OSBÜK · TİM</small>
+            </span>
+          </button>
+          <button type="button" class="domain-btn" data-domain="tourism" id="domain-btn-tourism" role="tab" aria-selected="false">
+            <span class="domain-icon" aria-hidden="true">🏛️</span>
+            <span class="domain-meta">
+              <strong>Turizm &amp; Kültür</strong>
+              <small>KTB YİGM · TÜİK · Bölgesel Veri</small>
+            </span>
+          </button>
+        </div>
+        <div class="source-banner" id="active-source-banner">
+          <div class="source-banner-main">
+            <span class="source-badge-label">Güncel Resmî Kaynak</span>
+            <span class="source-banner-text" id="active-source-text">T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ Kurulu Güç Raporları (Kasım 2026) &amp; EPDK (Eylül 2026)</span>
+          </div>
+          <button type="button" class="source-link-btn" id="open-datasources-btn">Tüm Kaynaklar &amp; Metodoloji →</button>
+        </div>
+      </section>
+
       <!-- Kontrol ve Filtre Çubuğu -->
       <section class="control-bar" aria-label="Harita Filtreleri ve Arama">
         <div class="search-wrap">
-          <label for="province-search" class="sr-only">İl veya santral ara</label>
+          <label for="province-search" class="sr-only">İl, santral, ürün veya sektör ara</label>
           <input
             type="search"
             id="province-search"
             class="search-input"
-            placeholder="İl, plaka veya santral ara (ör. Konya, Atatürk, ZETES)..."
+            placeholder="İl, plaka, santral, ürün, sanayi veya turizm yeri ara..."
             autocomplete="off"
           />
           <div id="search-results" class="search-dropdown" role="listbox" hidden></div>
@@ -98,14 +149,14 @@
           </select>
         </div>
 
-        <label class="toggle-chip" for="toggle-mega-pins">
+        <label class="toggle-chip" for="toggle-mega-pins" id="mega-pins-wrap">
           <input type="checkbox" id="toggle-mega-pins" checked />
           <span>Mega Santral İşaretçileri</span>
         </label>
       </section>
 
       <!-- Kaynak Bazlı Hızlı Filtre Şeridi -->
-      <section class="source-filter-strip" aria-label="Enerji Kaynağı Filtresi">
+      <section class="source-filter-strip" id="source-filter-strip" aria-label="Kategori Alt Filtresi">
         <button type="button" class="source-pill is-active" data-source="all">Tüm Kaynaklar</button>
         <button type="button" class="source-pill" data-source="hydro"><span class="dot" style="--c:#0EA5E9"></span>Hidroelektrik (HES)</button>
         <button type="button" class="source-pill" data-source="solar"><span class="dot" style="--c:#F59E0B"></span>Güneş (GES)</button>
@@ -158,13 +209,13 @@
           </div>
 
           <!-- Alt Ulusal Dağılım Özeti ve Hızlı İl Seçiciler -->
-          <div class="national-strip">
+          <div class="national-strip" id="national-strip">
             <div class="national-bar-header">
-              <h2>Türkiye Elektrik Kurulu Güç Dağılımı — 128.560 MW (TEİAŞ Kasım 2026)</h2>
-              <span class="gen-note">2025 Üretim Payı (ETKB): %33,3 Kömür · %22,3 Doğal Gaz · %15,7 Hidrolik · %11,9 Güneş · %10,8 Rüzgâr · %3,1 Jeotermal</span>
+              <h2 id="national-bar-title">Türkiye Elektrik Kurulu Güç Dağılımı — 128.560 MW (TEİAŞ Kasım 2026)</h2>
+              <span class="gen-note" id="national-bar-sub">2025 Üretim Payı (ETKB): %33,3 Kömür · %22,3 Doğal Gaz · %15,7 Hidrolik · %11,9 Güneş · %10,8 Rüzgâr · %3,1 Jeotermal</span>
             </div>
-            <div class="stacked-bar" id="national-stacked-bar" aria-label="Ulusal Kaynak Payları"></div>
-            <div class="quick-provinces">
+            <div class="stacked-bar" id="national-stacked-bar" aria-label="Ulusal Dağılım Payları"></div>
+            <div class="quick-provinces" id="quick-provinces">
               <span class="quick-label">Öne Çıkan İller:</span>
               <button type="button" class="quick-btn" data-province="İzmir">İzmir (RES #1)</button>
               <button type="button" class="quick-btn" data-province="Konya">Konya (GES #1)</button>
@@ -206,8 +257,8 @@
     <section id="view-compare" class="secondary-view" hidden aria-label="İki İli Karşılaştırma Modu">
       <div class="section-intro compare-header">
         <div>
-          <h2>İl Bazlı Enerji &amp; Sürdürülebilirlik Karşılaştırması</h2>
-          <p>Farklı coğrafi bölgelerdeki iki ili yan yana getirerek kurulu güç, kaynak karması, yenilenebilir payı ve sürdürülebilirlik profilini karşılaştırın.</p>
+          <h2 id="compare-title">İl Bazlı Çok Sektörlü &amp; Enerji Karşılaştırması</h2>
+          <p id="compare-subtitle">Farklı coğrafi bölgelerdeki iki ili yan yana getirerek enerji, nüfus, tarım, sanayi ve turizm göstergelerini karşılaştırın.</p>
         </div>
         <div class="compare-presets">
           <button type="button" class="preset-btn" data-a="Konya" data-b="İzmir">Konya vs İzmir</button>
@@ -215,6 +266,15 @@
           <button type="button" class="preset-btn" data-a="Aydın" data-b="Çanakkale">Aydın vs Çanakkale</button>
           <button type="button" class="preset-btn" data-a="Artvin" data-b="Muğla">Artvin vs Muğla</button>
         </div>
+      </div>
+
+      <div class="compare-domain-tabs" id="compare-domain-tabs" role="tablist" aria-label="Karşılaştırma Alanı">
+        <button type="button" class="compare-domain-btn is-active" data-cdomain="all" role="tab" aria-selected="true">📋 Tümü (Özet)</button>
+        <button type="button" class="compare-domain-btn" data-cdomain="energy" role="tab" aria-selected="false">⚡ Enerji</button>
+        <button type="button" class="compare-domain-btn" data-cdomain="population" role="tab" aria-selected="false">👥 Nüfus</button>
+        <button type="button" class="compare-domain-btn" data-cdomain="agriculture" role="tab" aria-selected="false">🌾 Tarım</button>
+        <button type="button" class="compare-domain-btn" data-cdomain="industry" role="tab" aria-selected="false">🏭 Sanayi</button>
+        <button type="button" class="compare-domain-btn" data-cdomain="tourism" role="tab" aria-selected="false">🏛️ Turizm</button>
       </div>
 
       <div class="compare-selectors">
@@ -232,13 +292,25 @@
       <div id="compare-results" class="compare-results-grid"></div>
     </section>
 
+    <!-- SEKME 4: RESMÎ VERİ KAYNAKLARI VE METODOLOJİ -->
+    <section id="view-datasources" class="secondary-view" hidden aria-label="Resmî Veri Kaynakları ve Bölgesel Veri Platformu">
+      <div class="section-intro">
+        <div>
+          <h2>Resmî Veri Kaynakları, Güncellik Dönemleri ve Kurumsal Çerçeve</h2>
+          <p>Enerji, Nüfus, Tarım, Sanayi ve Turizm verilerinin tamamı 81 il düzeyinde birincil resmî kurum istatistikleri ile T.C. Sanayi ve Teknoloji Bakanlığı Kalkınma Ajansları Genel Müdürlüğü Bölgesel Veri Platformu (dakaveri.tr) verileriyle çapraz doğrulanmıştır.</p>
+        </div>
+      </div>
+      <div id="datasources-grid" class="datasource-grid"></div>
+    </section>
+
     <footer class="app-footer">
-      <p>Veri Kaynakları: T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ Kurulu Güç Raporları (Kasım 2026) ve EPDK Elektrik Piyasası Sektör Raporları (Eylül 2026).</p>
-      <p>Coğrafi Bilgi ve Sürdürülebilirlik Değerlendirmesi — 81 İl Tam Kapsam</p>
+      <p>Veri Kaynakları: ETKB, TEİAŞ (Kasım 2026), EPDK (Eylül 2026), TÜİK (ADNKS 2025 &amp; İl GSYH 2025), NVİGM, Tarım ve Orman Bakanlığı, Sanayi ve Teknoloji Bakanlığı &amp; Bölgesel Veri Platformu (dakaveri.tr), OSBÜK, Ticaret Bakanlığı / TİM ve Kültür ve Turizm Bakanlığı YİGM.</p>
+      <p>Çok Sektörlü Coğrafi Bilgi Atlası — 81 İl Tam Kapsam</p>
     </footer>
   </div>
 
   <script src="js/atlas-data.js"></script>
+  <script src="js/sectoral-data.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -1438,6 +1438,383 @@ html[data-theme="light"] .map-legend {
   gap: 14px;
 }
 
+/* --- ÇOK SEKTÖRLÜ ALAN GEÇİŞİ & KAYNAK ŞERİDİ --- */
+.domain-switcher-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.domain-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.domain-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  font-family: inherit;
+}
+
+.domain-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--domain-accent, var(--accent));
+}
+
+.domain-btn[data-domain="energy"] { --domain-accent: #F59E0B; }
+.domain-btn[data-domain="population"] { --domain-accent: #38BDF8; }
+.domain-btn[data-domain="agriculture"] { --domain-accent: #22C55E; }
+.domain-btn[data-domain="industry"] { --domain-accent: #06B6D4; }
+.domain-btn[data-domain="tourism"] { --domain-accent: #F97316; }
+
+.domain-btn.is-active {
+  border-color: var(--domain-accent);
+  background: color-mix(in srgb, var(--domain-accent) 14%, var(--surface));
+}
+
+.domain-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.domain-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.domain-meta strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.domain-meta small {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.source-banner-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.source-badge-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.source-banner-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.source-link-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.source-link-btn:hover {
+  border-color: var(--accent);
+}
+
+.toggle-chip.is-hidden,
+.toggle-chip[hidden] {
+  display: none;
+}
+
+/* --- İL DETAY PANELİ ALT SEKMELERİ VE KAYNAK KARTLARI --- */
+.panel-subtabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.panel-subtab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 6px 4px;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.panel-subtab-btn:hover {
+  color: var(--text);
+}
+
+.panel-subtab-btn.is-active {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feature-tag {
+  font-size: 0.75rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.source-citation-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.source-citation-card strong {
+  font-size: 0.76rem;
+  color: var(--text);
+}
+
+.source-citation-card p {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* --- KARŞILAŞTIRMA SEKTÖR SEKMELERİ & VERİ KAYNAKLARI GÖRÜNÜMÜ --- */
+.compare-domain-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compare-domain-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.compare-domain-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.compare-domain-btn.is-active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.compare-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.compare-section-block h4 {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.datasource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+}
+
+.datasource-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--ds-accent, var(--accent));
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.datasource-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.datasource-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.datasource-card-title h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.datasource-period-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  white-space: normal;
+  max-width: 100%;
+  line-height: 1.35;
+}
+
+.datasource-inst-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.datasource-summary {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.multi-search-item {
+  width: 100%;
+  appearance: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.multi-search-item:last-child {
+  border-bottom: none;
+}
+
+.multi-search-item:hover,
+.multi-search-item:focus-visible {
+  background: var(--surface-soft);
+}
+
+.multi-search-item strong {
+  font-size: 0.84rem;
+}
+
+.multi-search-item small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.multi-search-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 /* --- FOOTER --- */
 .app-footer {
   margin-top: auto;
@@ -1465,6 +1842,10 @@ html[data-theme="light"] .map-legend {
     max-height: none;
     min-height: auto;
   }
+
+  .domain-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 780px) {
@@ -1472,10 +1853,19 @@ html[data-theme="light"] .map-legend {
     padding: 10px 12px 20px;
   }
 
+  .domain-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel-subtabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .sources-cards-grid,
   .compare-results-grid,
   .pro-con-columns,
-  .pros-cons-mini {
+  .pros-cons-mini,
+  .datasource-grid {
     grid-template-columns: 1fr;
   }
 

@@ -1,30 +1,30 @@
-# Türkiye Enerji Kaynakları, Santraller ve Sürdürülebilirlik Atlası
+# Türkiye Çok Sektörlü Coğrafya, Enerji ve Sürdürülebilirlik Atlası
 
-T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ (Kasım 2026 Kurulu Güç Raporu) ve EPDK (Eylül 2026 Lisanssız GES Raporu) verilerine dayalı olarak hazırlanmış; Türkiye'nin 81 ilini kapsayan etkileşimli enerji coğrafyası ve sürdürülebilirlik web uygulamasıdır.
+Türkiye'nin **81 ilini** kapsayan etkileşimli çok katmanlı coğrafi bilgi ve analiz web uygulamasıdır. Enerji kaynakları ve santraller modülünü eksiksiz koruyarak; **Nüfus & Demografi**, **Tarım & Hayvancılık**, **Sanayi & Ekonomi** ve **Turizm & Kültür** modüllerini tek harita ve il detay paneli altında birleştirir.
 
-## Özellikler
+## Özellikler ve Tematik Modüller
 
-- **81 İl Etkileşimli SVG Haritası:**
-  - Pan & zoom (yakınlaştırma/kaydırma) destekli vektörel harita.
-  - 4 farklı harita renklendirme katmanı: *Baskın Enerji Kaynağı*, *Kurulu Güç Yoğunluğu (MW)*, *Yenilenebilir Enerji Payı (%)* ve *Sürdürülebilirlik Skoru (0–100)*.
-  - 8 enerji kaynağına göre anlık filtreleme (*HES, GES, RES, JES, Termik-Kömür, Doğal Gaz, Biyokütle, Nükleer*) ve 7 coğrafi bölge filtresi.
-  - Harita üzerinde tıklanabilir stratejik **Mega Santral İşaretçileri** (*Atatürk HES, Karakaya HES, Keban HES, Ilısu HES, Karapınar YEKA GES, Efeler JES, ZETES, Afşin-Elbistan, Akkuyu NGS* vb.).
-- **Animatif İl Detay Paneli:**
-  - Herhangi bir ile tıklandığında kademeli (`stagger`) animasyonla açılan il kartı.
-  - Animasyonlu `countUp` sayaçlar, dinamik SVG Donut (halka) grafiği ve kaynak bazlı yatay oran çubukları.
-  - İldeki öne çıkan gerçek santrallerin kapasite (MW), konum/havza ve teknik özet kartları.
-  - Uzman coğrafyacı gözüyle **Fiziki Coğrafya & Kaynak Analizi** ve **Sürdürülebilirlik & Çevresel Etki Notları**.
-- **Enerji Kaynakları Avantaj–Dezavantaj Rehberi:**
-  - 8 enerji kaynağının coğrafi yerleşim ilkeleri, kapasite faktörleri, yaşam döngüsü emisyonları (`gCO₂eq/kWh`), avantajları, dezavantajları ve karşılaştırmalı teknik matris tablosu.
-- **İki İli Karşılaştırma Modu:**
-  - Herhangi iki ili yan yana getirerek kurulu güç, kaynak çeşitliliği, yenilenebilir oranı ve sürdürülebilirlik notlarını ortak ölçekte karşılaştırma.
+1. **⚡ Enerji & Santraller (`ETKB · TEİAŞ · EPDK`)**
+   - 81 il SVG haritasında pan/zoom, 4 enerji katmanı (*Baskın Kaynak*, *Kurulu Güç Yoğunluğu*, *Yenilenebilir Payı*, *Sürdürülebilirlik Skoru*), 8 kaynak filtresi, 7 bölge filtresi ve **Mega Santral İşaretçileri**.
+   - Kademeli (`stagger`) animasyonlu `countUp` sayaçlar, SVG Donut grafiği, il bazlı santral kartları, coğrafya/sürdürülebilirlik notları ve **Kaynaklar (Artı/Eksi)** matrisi.
+2. **👥 Nüfus & Demografi (`TÜİK ADNKS 2025 · NVİGM · Bölgesel Veri Platformu`)**
+   - Nüfus yoğunluğu, toplam nüfus, yıllık artış hızı (`‰`), net göç hızı, ortanca yaş, ortalama hanehalkı büyüklüğü ve yoğun kent / orta yoğun kent / kır yerleşim dağılımı.
+3. **🌾 Tarım & Hayvancılık (`TÜİK · Tarım ve Orman Bakanlığı · Bölgesel Veri Platformu`)**
+   - Tarımsal uzmanlaşma kuşakları (*Tahıl, Meyve/Bağ, Örtü Altı/Turunçgil, Fındık/Çay, Mera/Hayvancılık*), işlenen tarım alanı (hektar), buğday/bitkisel üretim (ton), büyükbaş, küçükbaş ve arıcılık işletmeleri.
+4. **🏭 Sanayi & Ekonomi (`STB · TÜİK 2025 İl GSYH · OSBÜK · TİM · Bölgesel Veri Platformu`)**
+   - SEGE-2025 gelişmişlik sıralaması ve kademesi, kişi başına GSYH (TL ve USD), OSB sayısı/istihdamı, KSS istihdamı, yıllık il ihracatı, yüksek/orta-yüksek teknoloji istihdam payı ve GSYH sektörel dağılımı.
+5. **🏛️ Turizm & Kültür (`KTB YİGM 2025 · TÜİK · Bölgesel Veri Platformu`)**
+   - Turizm tipolojisi (*Kıyı, Kültür/UNESCO, Termal, Doğa/Kış, Gastronomi*), toplam konaklama gecelemesi, yabancı/yerli ziyaretçi payı, Bakanlık belgeli yatak kapasitesi, doluluk oranı ve destinasyon rehberi.
+- **İl Detay İçi 5'li Sekme Geçişi & Birleşik Arama:** Seçili il kartı içinden anında 5 alan arasında geçiş yapabilir; il, plaka, santral, tarım ürünü, sanayi kolu veya turizm noktasına göre arama yapabilirsiniz.
+- **Çok Sektörlü İl Karşılaştırma & Veri Kaynakları Sekmesi:** İki ili `Tümü (Özet)` veya tekil sektörlerde yan yana kıyaslayın; her kategoriye ait güncel kurum ve dönem bilgilerini `Veri Kaynakları` sekmesinde inceleyin.
 
-## Güncel Ulusal Veriler (Kasım 2026 — ETKB / TEİAŞ)
+## Güncel Resmî Veri Kaynakları
 
-- **Toplam Kurulu Güç:** `128.560 MW`
-- **Toplam Santral Sayısı:** `45.811`
-- **Yenilenebilir Enerji Kurulu Gücü:** `81.267 MW` (`%63,2`)
-- **Kaynak Dağılımı:** Hidroelektrik (`32.301 MW` / `%25,1`), Güneş (`29.422 MW` / `%22,9`), Doğal Gaz (`24.773 MW` / `%19,3`), Kömür (`22.031 MW` / `%17,1`), Rüzgâr (`15.585 MW` / `%12,1`), Biyokütle & Atık Isı (`2.415 MW` / `%1,9`), Jeotermal (`1.798 MW` / `%1,4`).
+- **Enerji:** T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ Kurulu Güç Raporları (Kasım 2026: `128.560 MW`, `45.811` santral, `%63,2` yenilenebilir) ve EPDK Elektrik Piyasası Sektör Raporları (Eylül 2026).
+- **Nüfus & Demografi:** TÜİK Adrese Dayalı Nüfus Kayıt Sistemi (2025 ADNKS — `86.092.168` kişi, ortanca yaş `34,9`), NVİGM ve T.C. Sanayi ve Teknoloji Bakanlığı Kalkınma Ajansları Genel Müdürlüğü Bölgesel Veri Platformu (`dakaveri.tr`).
+- **Tarım & Hayvancılık:** TÜİK Bitkisel ve Hayvansal Üretim İstatistikleri (2025), T.C. Tarım ve Orman Bakanlığı (`23,18 M ha` işlenen tarım alanı, `17,71 M` büyükbaş, `57,87 M` küçükbaş) ve Bölgesel Veri Platformu (`dakaveri.tr`).
+- **Sanayi & Ekonomi:** TÜİK 2025 İl Bazında GSYH (Aralık 2026 yayımı — `714.682 TL` / `18.103 $`), Sanayi ve Teknoloji Bakanlığı SEGE-2025, OSBÜK (`371 OSB`), Ticaret Bakanlığı / TİM (`273,4 Milyar $` ihracat) ve Bölgesel Veri Platformu (`dakaveri.tr`).
+- **Turizm & Kültür:** T.C. Kültür ve Turizm Bakanlığı Yatırım ve İşletmeler Genel Müdürlüğü (YİGM 2025 Konaklama İstatistikleri — `252,3 M` izlenen geceleme, `1,94 M` Bakanlık belgeli yatak), TÜİK ve Bölgesel Veri Platformu (`dakaveri.tr`).
 
 ## Yerel Çalıştırma ve Veri Güncelleme
 
@@ -34,6 +34,7 @@ Uygulama sıfır harici çalışma zamanı bağımlılığıyla çalışır:
 # Yerel sunucu ile çalıştırma
 python3 -m http.server 8080
 
-# İsteğe bağlı: 81 il SVG ve veri dosyasını yeniden üretmek için
+# İsteğe bağlı: Veri dosyalarını yeniden üretmek için
 python3 scripts/generate_atlas_data.py
+python3 scripts/generate_sectoral_data.py
 ```
