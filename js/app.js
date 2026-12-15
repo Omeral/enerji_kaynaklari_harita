@@ -825,11 +825,16 @@
   function selectProvince(name, shouldFocusMap = false) {
     const p = provinceMap.get(name);
     if (!p) return;
+    state._suppressTooltipUntil = Date.now() + 250;
+    if (tooltipEl) tooltipEl.hidden = true;
     state.selectedProvince = name;
     updateMapVisuals();
     renderProvinceDetail(p);
     if (shouldFocusMap) {
       focusOnProvince(p);
+    }
+    if (window.innerWidth <= 1180 && detailPanelEl) {
+      detailPanelEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
@@ -848,6 +853,7 @@
       if (!q) {
         searchDropdown.hidden = true;
         searchDropdown.innerHTML = "";
+        searchInput.setAttribute("aria-expanded", "false");
         return;
       }
 
@@ -866,6 +872,7 @@
       if (matches.length === 0) {
         searchDropdown.innerHTML = `<div class="search-item"><span class="search-item-sub">Eşleşen il veya santral bulunamadı.</span></div>`;
         searchDropdown.hidden = false;
+        searchInput.setAttribute("aria-expanded", "true");
         return;
       }
 
@@ -881,12 +888,14 @@
         )
         .join("");
       searchDropdown.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
 
       searchDropdown.querySelectorAll("[data-pick]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const name = btn.getAttribute("data-pick");
           searchInput.value = name;
           searchDropdown.hidden = true;
+          searchInput.setAttribute("aria-expanded", "false");
           selectProvince(name, true);
         });
       });
@@ -895,6 +904,7 @@
     document.addEventListener("click", (ev) => {
       if (!ev.target.closest(".search-wrap")) {
         searchDropdown.hidden = true;
+        searchInput.setAttribute("aria-expanded", "false");
       }
     });
   }
@@ -1161,7 +1171,9 @@
   function switchView(view) {
     state.activeView = view;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.getAttribute("data-view") === view);
+      const isActive = btn.getAttribute("data-view") === view;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
     });
     document.getElementById("view-map").hidden = view !== "map";
     document.getElementById("view-sources").hidden = view !== "sources";
@@ -1171,6 +1183,15 @@
       dsEl.hidden = view !== "datasources";
       if (view === "datasources" && typeof renderDataSourcesView === "function") {
         renderDataSourcesView();
+      }
+    }
+    const titleEl = document.getElementById("app-title");
+    if (titleEl) {
+      if (view === "map") {
+        const activeMeta = typeof DOMAIN_META !== "undefined" && DOMAIN_META[state.activeDomain || "energy"];
+        titleEl.textContent = (activeMeta && activeMeta.title) || "Türkiye Enerji Kaynakları ve Sürdürülebilirlik Atlası";
+      } else {
+        titleEl.textContent = "Türkiye Çok Sektörlü Coğrafya, Enerji ve Sürdürülebilirlik Atlası";
       }
     }
   }
@@ -1251,6 +1272,7 @@
     });
 
     provincesLayer.addEventListener("mouseover", (ev) => {
+      if (state._suppressTooltipUntil && Date.now() < state._suppressTooltipUntil) return;
       const target = ev.target.closest("[data-province]");
       if (!target) return;
       const p = provinceMap.get(target.getAttribute("data-province"));
@@ -1349,11 +1371,15 @@
     // Tema Değiştirici
     const themeToggle = document.getElementById("theme-toggle");
     const themeIcon = document.getElementById("theme-icon");
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     themeToggle.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme") || "dark";
       const next = current === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       themeIcon.textContent = next === "dark" ? "☀️" : "🌙";
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute("content", next === "light" ? "#F1F5F9" : "#0B1118");
+      }
     });
   }
 
@@ -2887,6 +2913,7 @@
       if (!q) {
         resultsEl.hidden = true;
         resultsEl.innerHTML = "";
+        inputEl.setAttribute("aria-expanded", "false");
         return;
       }
 
@@ -2925,6 +2952,7 @@
       if (!top.length) {
         resultsEl.innerHTML = `<div class="multi-search-item"><small>Eşleşen il, santral, ürün veya sektör bulunamadı.</small></div>`;
         resultsEl.hidden = false;
+        inputEl.setAttribute("aria-expanded", "true");
         return;
       }
 
@@ -2938,6 +2966,7 @@
         )
         .join("");
       resultsEl.hidden = false;
+      inputEl.setAttribute("aria-expanded", "true");
     }
 
     inputEl.addEventListener("input", runSearch);
@@ -2948,6 +2977,7 @@
       const name = btn.getAttribute("data-prov");
       const dom = btn.getAttribute("data-dom") || state.activeDomain;
       resultsEl.hidden = true;
+      inputEl.setAttribute("aria-expanded", "false");
       inputEl.value = name;
       switchView("map");
       if (dom && DOMAIN_META[dom]) {
@@ -2963,6 +2993,7 @@
     document.addEventListener("click", (ev) => {
       if (!ev.target.closest(".search-wrap")) {
         resultsEl.hidden = true;
+        inputEl.setAttribute("aria-expanded", "false");
       }
     });
   }
