@@ -67,6 +67,7 @@ html, body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
   transition: background-color 240ms ease, color 240ms ease;
 }
 
@@ -90,6 +91,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow-x: clip;
 }
 
 /* --- ÜST BAŞLIK --- */
@@ -104,6 +106,7 @@ html, body {
   border-radius: var(--radius-lg);
   padding: 12px 18px;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 .brand-area {
@@ -111,6 +114,7 @@ html, body {
   align-items: center;
   gap: 12px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .brand-mark {
@@ -123,6 +127,10 @@ html, body {
   place-items: center;
   color: var(--text-muted);
   flex-shrink: 0;
+}
+
+.brand-text {
+  min-width: 0;
 }
 
 .brand-text h1 {
@@ -181,6 +189,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .view-tabs {
@@ -190,6 +200,8 @@ html, body {
   border-radius: 10px;
   padding: 3px;
   gap: 3px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tab-btn {
@@ -2003,21 +2015,58 @@ html[data-theme="light"] .map-legend {
     padding: 10px 12px 20px;
   }
 
+  .top-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .header-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .view-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .view-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
   .domain-switcher-card {
     padding: 8px 10px;
     gap: 8px;
   }
 
   .domain-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
-    gap: 5px;
+    gap: 4px;
   }
 
   .domain-btn {
-    flex: 1 1 auto;
+    flex-direction: column;
     justify-content: center;
-    padding: 6px 9px;
-    font-size: 0.76rem;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 3px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    min-width: 0;
+  }
+
+  .domain-icon {
+    font-size: 0.95rem;
   }
 
   .header-metrics {
@@ -2086,6 +2135,13 @@ html[data-theme="light"] .map-legend {
     grid-template-columns: 1fr;
   }
 
+  .compare-select-box,
+  .compare-select-box .select-input {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
   .compare-vs {
     justify-self: center;
   }
@@ -2093,11 +2149,6 @@ html[data-theme="light"] .map-legend {
   .donut-wrap {
     grid-template-columns: 1fr;
     justify-items: center;
-  }
-
-  .view-tabs {
-    overflow-x: auto;
-    max-width: 100%;
   }
 
   .map-stage {
