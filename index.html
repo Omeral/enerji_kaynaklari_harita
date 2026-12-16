@@ -26,21 +26,6 @@
         </div>
       </div>
 
-      <div class="header-metrics" id="header-metrics" aria-label="Ulusal Enerji Özeti">
-        <div class="metric-chip">
-          <span class="metric-label">Toplam Kurulu Güç</span>
-          <strong class="metric-val" id="hdr-total-mw">128.560 MW</strong>
-        </div>
-        <div class="metric-chip">
-          <span class="metric-label">Toplam Santral</span>
-          <strong class="metric-val" id="hdr-total-plants">45.811</strong>
-        </div>
-        <div class="metric-chip metric-chip--accent">
-          <span class="metric-label">Yenilenebilir Payı</span>
-          <strong class="metric-val" id="hdr-ren-share">%63,2</strong>
-        </div>
-      </div>
-
       <div class="header-actions">
         <nav class="view-tabs" role="tablist" aria-label="Görünüm Sekmeleri">
           <button type="button" class="tab-btn is-active" data-view="map" id="tab-map" role="tab" aria-selected="true" aria-controls="view-map">
@@ -64,51 +49,44 @@
 
     <!-- SEKME 1: ETKİLEŞİMLİ HARİTA VE İL DETAY PANELİ -->
     <main id="view-map" class="main-workspace is-visible">
-      <!-- Tematik Alan Seçici ve Güncel Resmî Kaynak Şeridi -->
+      <!-- Tematik Alan Seçici ve Ulusal Özet Göstergeleri -->
       <section class="domain-switcher-card" aria-label="Tematik Harita Alanları">
         <div class="domain-nav" role="tablist" aria-label="Veri Kategorisi Seçimi">
           <button type="button" class="domain-btn is-active" data-domain="energy" id="domain-btn-energy" role="tab" aria-selected="true">
             <span class="domain-icon" aria-hidden="true">⚡</span>
-            <span class="domain-meta">
-              <strong>Enerji &amp; Santraller</strong>
-              <small>ETKB · TEİAŞ · EPDK</small>
-            </span>
+            <span>Enerji</span>
           </button>
           <button type="button" class="domain-btn" data-domain="population" id="domain-btn-population" role="tab" aria-selected="false">
             <span class="domain-icon" aria-hidden="true">👥</span>
-            <span class="domain-meta">
-              <strong>Nüfus &amp; Demografi</strong>
-              <small>TÜİK ADNKS · NVİGM · Bölgesel Veri</small>
-            </span>
+            <span>Nüfus</span>
           </button>
           <button type="button" class="domain-btn" data-domain="agriculture" id="domain-btn-agriculture" role="tab" aria-selected="false">
             <span class="domain-icon" aria-hidden="true">🌾</span>
-            <span class="domain-meta">
-              <strong>Tarım &amp; Hayvancılık</strong>
-              <small>TÜİK · TOB · Bölgesel Veri</small>
-            </span>
+            <span>Tarım</span>
           </button>
           <button type="button" class="domain-btn" data-domain="industry" id="domain-btn-industry" role="tab" aria-selected="false">
             <span class="domain-icon" aria-hidden="true">🏭</span>
-            <span class="domain-meta">
-              <strong>Sanayi &amp; Ekonomi</strong>
-              <small>STB · TÜİK · OSBÜK · TİM</small>
-            </span>
+            <span>Sanayi</span>
           </button>
           <button type="button" class="domain-btn" data-domain="tourism" id="domain-btn-tourism" role="tab" aria-selected="false">
             <span class="domain-icon" aria-hidden="true">🏛️</span>
-            <span class="domain-meta">
-              <strong>Turizm &amp; Kültür</strong>
-              <small>KTB YİGM · TÜİK · Bölgesel Veri</small>
-            </span>
+            <span>Turizm</span>
           </button>
         </div>
-        <div class="source-banner" id="active-source-banner">
-          <div class="source-banner-main">
-            <span class="source-badge-label">Güncel Resmî Kaynak</span>
-            <span class="source-banner-text" id="active-source-text">T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ Kurulu Güç Raporları (Kasım 2026) &amp; EPDK (Eylül 2026)</span>
+
+        <div class="header-metrics" id="header-metrics" aria-label="Ulusal Özet Göstergeleri">
+          <div class="metric-chip">
+            <span class="metric-label">Toplam Kurulu Güç</span>
+            <strong class="metric-val" id="hdr-total-mw">128.560 MW</strong>
           </div>
-          <button type="button" class="source-link-btn" id="open-datasources-btn">Tüm Kaynaklar &amp; Metodoloji →</button>
+          <div class="metric-chip">
+            <span class="metric-label">Toplam Santral</span>
+            <strong class="metric-val" id="hdr-total-plants">45.811</strong>
+          </div>
+          <div class="metric-chip metric-chip--accent">
+            <span class="metric-label">Yenilenebilir Payı</span>
+            <strong class="metric-val" id="hdr-ren-share">%63,2</strong>
+          </div>
         </div>
       </section>
 
@@ -158,6 +136,12 @@
           <input type="checkbox" id="toggle-mega-pins" checked />
           <span>Mega Santral İşaretçileri</span>
         </label>
+
+        <div class="agri-subswitch" id="agri-subswitch" role="tablist" aria-label="Tarım Alt Görünümü" hidden>
+          <button type="button" class="agri-sub-btn is-active" data-agri-mode="general" role="tab" aria-selected="true">Genel / Kuşaklar</button>
+          <button type="button" class="agri-sub-btn" data-agri-mode="crop" role="tab" aria-selected="false">Bitkisel Üretim</button>
+          <button type="button" class="agri-sub-btn" data-agri-mode="livestock" role="tab" aria-selected="false">Hayvancılık</button>
+        </div>
       </section>
 
       <!-- Kaynak Bazlı Hızlı Filtre Şeridi -->
@@ -209,8 +193,22 @@
             <!-- Yüzer Harita Tooltip -->
             <div id="map-tooltip" class="map-tooltip" hidden></div>
 
-            <!-- Dinamik Harita Lejantı -->
-            <div id="map-legend" class="map-legend" aria-label="Harita Renk Açıklaması"></div>
+            <!-- Dinamik Harita Lejantı ve Katman Açıklama Balonu -->
+            <div id="map-legend" class="map-legend" aria-label="Harita Renk Açıklaması">
+              <div id="map-legend-items" class="map-legend-items"></div>
+              <div class="legend-info-wrap" id="legend-info-wrap">
+                <button type="button" class="legend-info-btn" id="legend-info-btn" aria-expanded="false" aria-controls="layer-info-popover">
+                  <span aria-hidden="true">ⓘ</span> Katman Açıklaması
+                </button>
+              </div>
+              <div id="layer-info-popover" class="layer-info-popover" role="tooltip" hidden>
+                <div class="layer-info-head">
+                  <strong id="layer-info-title">Baskın Enerji Kaynağı</strong>
+                  <button type="button" class="layer-info-close" id="layer-info-close" aria-label="Açıklamayı Kapat">×</button>
+                </div>
+                <p id="layer-info-body"></p>
+              </div>
+            </div>
           </div>
 
           <!-- Alt Ulusal Dağılım Özeti ve Hızlı İl Seçiciler -->

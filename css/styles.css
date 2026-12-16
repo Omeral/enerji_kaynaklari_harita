@@ -146,11 +146,15 @@ html, body {
   flex-wrap: wrap;
 }
 
+.header-metrics[hidden] {
+  display: none !important;
+}
+
 .metric-chip {
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 5px 11px;
+  padding: 4px 10px;
   display: flex;
   flex-direction: column;
 }
@@ -577,7 +581,7 @@ html[data-theme="light"] .map-status-badge {
   position: absolute;
   bottom: 10px;
   left: 12px;
-  background: rgba(17, 26, 36, 0.9);
+  background: rgba(17, 26, 36, 0.92);
   backdrop-filter: blur(6px);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -585,14 +589,23 @@ html[data-theme="light"] .map-status-badge {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 7px 12px;
   max-width: calc(100% - 24px);
   font-size: 0.74rem;
-  z-index: 10;
+  z-index: 15;
 }
 
 html[data-theme="light"] .map-legend {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.map-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .legend-item {
@@ -607,6 +620,104 @@ html[data-theme="light"] .map-legend {
   height: 10px;
   border-radius: 3px;
   flex-shrink: 0;
+}
+
+.legend-info-wrap {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.legend-info-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.legend-info-btn:hover,
+.legend-info-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.layer-info-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: 330px;
+  max-width: calc(100vw - 48px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 11px 13px;
+  box-shadow: var(--shadow);
+  z-index: 40;
+  color: var(--text);
+}
+
+.layer-info-popover[hidden] {
+  display: none !important;
+}
+
+.layer-info-popover.align-left {
+  right: auto;
+  left: 0;
+}
+
+.layer-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.layer-info-head strong {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.layer-info-close {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.layer-info-close:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.layer-info-popover p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.48;
+  color: var(--text-muted);
 }
 
 .map-tooltip {
@@ -1444,36 +1555,42 @@ html[data-theme="light"] .map-legend {
   gap: 14px;
 }
 
-/* --- ÇOK SEKTÖRLÜ ALAN GEÇİŞİ & KAYNAK ŞERİDİ --- */
+/* --- ÇOK SEKTÖRLÜ ALAN GEÇİŞİ & KOMPAKT ÜST ŞERİT --- */
 .domain-switcher-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 12px 14px;
+  padding: 8px 14px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
 }
 
 .domain-nav {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .domain-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
   font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .domain-btn:hover {
@@ -1489,91 +1606,118 @@ html[data-theme="light"] .map-legend {
 
 .domain-btn.is-active {
   border-color: var(--domain-accent);
-  background: color-mix(in srgb, var(--domain-accent) 14%, var(--surface));
+  background: color-mix(in srgb, var(--domain-accent) 16%, var(--surface));
 }
 
 .domain-icon {
-  font-size: 1.25rem;
+  font-size: 1rem;
   line-height: 1;
   flex-shrink: 0;
 }
 
-.domain-meta {
+/* --- TARIM & HAYVANCILIK ALT GEÇİŞİ VE DENGE ÇUBUĞU --- */
+.agri-subswitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.agri-subswitch[hidden] {
+  display: none !important;
+}
+
+.agri-sub-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.agri-sub-btn:hover {
+  color: var(--text);
+}
+
+.agri-sub-btn.is-active {
+  border-color: #22C55E;
+  background: color-mix(in srgb, #22C55E 16%, var(--surface));
+  color: var(--text);
+}
+
+.agri-balance-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  gap: 8px;
 }
 
-.domain-meta strong {
-  font-size: 0.84rem;
+.agri-balance-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.agri-balance-head .section-card-title {
+  margin: 0;
+}
+
+.agri-balance-summary {
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
-.domain-meta small {
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  white-space: nowrap;
+.agri-balance-track {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  background: var(--surface);
+  gap: 2px;
 }
 
-.source-banner {
+.agri-balance-seg {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  transition: width 650ms var(--ease-out-expo);
+}
+
+.agri-balance-seg--crop {
+  background: #22C55E;
+}
+
+.agri-balance-seg--livestock {
+  background: #F59E0B;
+}
+
+.agri-balance-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-}
-
-.source-banner-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.source-badge-label {
-  font-size: 0.69rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-.source-banner-text {
-  font-size: 0.78rem;
+  gap: 6px 12px;
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 
-.source-link-btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.source-link-btn:hover {
-  border-color: var(--accent);
+.agri-balance-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .toggle-chip.is-hidden,
@@ -1849,8 +1993,8 @@ html[data-theme="light"] .map-legend {
     min-height: auto;
   }
 
-  .domain-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .domain-switcher-card {
+    padding: 8px 12px;
   }
 }
 
@@ -1859,16 +2003,71 @@ html[data-theme="light"] .map-legend {
     padding: 10px 12px 20px;
   }
 
-  .domain-nav {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
+  .domain-switcher-card {
+    padding: 8px 10px;
     gap: 8px;
   }
 
+  .domain-nav {
+    width: 100%;
+    gap: 5px;
+  }
+
   .domain-btn {
-    flex: 0 0 210px;
-    scroll-snap-align: start;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 9px;
+    font-size: 0.76rem;
+  }
+
+  .header-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .metric-chip {
+    padding: 5px 7px;
+  }
+
+  .metric-label {
+    font-size: 0.62rem;
+  }
+
+  .metric-val {
+    font-size: 0.82rem;
+  }
+
+  .search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .agri-subswitch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .agri-sub-btn {
+    padding: 6px 5px;
+    font-size: 0.73rem;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .layer-info-popover,
+  .layer-info-popover.align-left {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: 100%;
+    bottom: calc(100% + 6px);
+    padding: 10px 12px;
+    max-height: 210px;
+    overflow-y: auto;
   }
 
   .panel-subtabs {
@@ -1896,14 +2095,9 @@ html[data-theme="light"] .map-legend {
     justify-items: center;
   }
 
-  .header-metrics {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .view-tabs {
     overflow-x: auto;
+    max-width: 100%;
   }
 
   .map-stage {
@@ -1927,13 +2121,15 @@ html[data-theme="light"] .map-legend {
   }
 
   .map-legend {
-    position: static;
+    position: relative;
+    bottom: auto;
+    left: auto;
     order: 3;
     max-width: none;
     margin: 8px 10px 10px;
     padding: 6px 9px;
     gap: 6px 10px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
 
   .map-ctrl-btn {

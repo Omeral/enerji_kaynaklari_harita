@@ -56,6 +56,7 @@
     compareDomain: "all",
     sourceFilter: "all",
     sectorFilter: "all",
+    agriSubMode: "general",
     regionFilter: "all",
     layerMode: "dominant",
     energyLayerMode: "dominant",
@@ -75,6 +76,7 @@
   const pinsLayer = document.getElementById("pins-layer");
   const tooltipEl = document.getElementById("map-tooltip");
   const legendEl = document.getElementById("map-legend");
+  const legendItemsEl = document.getElementById("map-legend-items") || legendEl;
   const statusBadgeEl = document.getElementById("map-status-badge");
   const detailPanelEl = document.getElementById("detail-panel");
   const searchInput = document.getElementById("province-search");
@@ -314,14 +316,14 @@
   function renderLegend() {
     if (state.sourceFilter !== "all") {
       const meta = SOURCE_META[state.sourceFilter];
-      legendEl.innerHTML = `
+      legendItemsEl.innerHTML = `
         <div class="legend-item"><span class="legend-swatch" style="background:${meta.color}"></span><strong>${meta.label} Kurulu Güç Yoğunluğu</strong> (Koyu/canlı ton = daha yüksek MW)</div>
       `;
       return;
     }
 
     if (state.layerMode === "dominant") {
-      legendEl.innerHTML = Object.entries(SOURCE_META)
+      legendItemsEl.innerHTML = Object.entries(SOURCE_META)
         .map(
           ([, m]) =>
             `<div class="legend-item"><span class="legend-swatch" style="background:${m.color}"></span>${m.short}</div>`
@@ -335,7 +337,7 @@
         { c: "#F59E0B", t: "2.200–4.000 MW" },
         { c: "#D97706", t: "4.000+ MW" },
       ];
-      legendEl.innerHTML = stops
+      legendItemsEl.innerHTML = stops
         .map((s) => `<div class="legend-item"><span class="legend-swatch" style="background:${s.c}"></span>${s.t}</div>`)
         .join("");
     } else if (state.layerMode === "renewable") {
@@ -346,7 +348,7 @@
         { c: "#F59E0B", t: "%25–50" },
         { c: "#EF4444", t: "< %25" },
       ];
-      legendEl.innerHTML = stops
+      legendItemsEl.innerHTML = stops
         .map((s) => `<div class="legend-item"><span class="legend-swatch" style="background:${s.c}"></span>${s.t}</div>`)
         .join("");
     } else if (state.layerMode === "sustainability") {
@@ -356,7 +358,7 @@
         { c: "#F59E0B", t: "48–64 (Geçiş)" },
         { c: "#EF4444", t: "< 48 (Yüksek Fosil)" },
       ];
-      legendEl.innerHTML = stops
+      legendItemsEl.innerHTML = stops
         .map((s) => `<div class="legend-item"><span class="legend-swatch" style="background:${s.c}"></span>${s.t}</div>`)
         .join("");
     }
@@ -1178,6 +1180,10 @@
     document.getElementById("view-map").hidden = view !== "map";
     document.getElementById("view-sources").hidden = view !== "sources";
     document.getElementById("view-compare").hidden = view !== "compare";
+    const headerMetricsEl = document.getElementById("header-metrics");
+    if (headerMetricsEl) {
+      headerMetricsEl.hidden = view !== "map";
+    }
     const dsEl = document.getElementById("view-datasources");
     if (dsEl) {
       dsEl.hidden = view !== "datasources";
@@ -1315,6 +1321,8 @@
       DOMAIN_LAYER_MEMORY[state.activeDomain] = layerSelect.value;
       if (state.activeDomain === "energy") {
         state.energyLayerMode = layerSelect.value;
+      } else if (state.activeDomain === "agriculture") {
+        syncAgriSubSwitchFromLayer(state.layerMode);
       }
       updateMapVisuals();
     });
@@ -1323,6 +1331,17 @@
       state.showMegaPins = megaPinsToggle.checked;
       renderMegaPins();
     });
+
+    // Tarım & Hayvancılık 3'lü Alt Geçişi
+    const agriSubEl = document.getElementById("agri-subswitch");
+    if (agriSubEl) {
+      agriSubEl.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".agri-sub-btn");
+        if (!btn) return;
+        const subMode = btn.getAttribute("data-agri-mode");
+        if (subMode) setAgriSubMode(subMode);
+      });
+    }
 
     // Hızlı İl Seçimi Butonları (delegated)
     const quickProvincesEl = document.getElementById("quick-provinces");
@@ -1341,11 +1360,6 @@
         if (domain) switchDomain(domain);
       });
     });
-
-    const openDsBtn = document.getElementById("open-datasources-btn");
-    if (openDsBtn) {
-      openDsBtn.addEventListener("click", () => switchView("datasources"));
-    }
 
     const compareDomainTabs = document.getElementById("compare-domain-tabs");
     if (compareDomainTabs) {
@@ -1463,7 +1477,8 @@
       accent: "#22C55E",
       layers: [
         { value: "agri_spec", label: "Tarımsal Uzmanlaşma Profili" },
-        { value: "agri_area", label: "Toplam Tarım Alanı (Hektar)" },
+        { value: "agri_area", label: "Bitkisel Üretim & Tarım Alanı (Hektar)" },
+        { value: "agri_livestock", label: "Hayvancılık Yoğunluğu (Büyükbaş + Küçükbaş)" },
         { value: "agri_cattle", label: "Büyükbaş Hayvan Varlığı" },
         { value: "agri_small", label: "Küçükbaş Hayvan Varlığı" },
       ],
@@ -1666,6 +1681,10 @@
       if (mode === "agri_area") {
         return rampColor(Math.sqrt(Math.max(0, ag.totalAgriAreaHa)), 100, 1356, ["#143322", "#15803D", "#22C55E", "#A3E635"]);
       }
+      if (mode === "agri_livestock") {
+        const lsu = (ag.cattleCount || 0) + (ag.smallRuminantCount || 0) * 0.1;
+        return rampColor(Math.sqrt(Math.max(0, lsu)), 130, 1140, ["#241C12", "#B45309", "#F59E0B", "#FDE047"]);
+      }
       if (mode === "agri_cattle") {
         return rampColor(Math.sqrt(Math.max(0, ag.cattleCount)), 70, 980, ["#112B26", "#0D9488", "#10B981", "#86EFAC"]);
       }
@@ -1718,8 +1737,7 @@
   }
 
   function renderSectorLegend() {
-    const legendEl = document.getElementById("map-legend");
-    if (!legendEl) return;
+    if (!legendItemsEl) return;
     const dom = state.activeDomain;
     const mode = state.layerMode;
     let items = [];
@@ -1751,12 +1769,33 @@
       if (mode === "agri_spec") {
         const tax = (SECT.taxonomies && SECT.taxonomies.agriSpec) || {};
         items = Object.values(tax).map((x) => [x.color, x.label]);
+      } else if (mode === "agri_livestock") {
+        items = [
+          ["#241C12", "Düşük Yoğunluk"],
+          ["#B45309", "Orta Varlık"],
+          ["#F59E0B", "Yüksek Yoğunluk"],
+          ["#FDE047", "Hayvancılık Liderleri"],
+        ];
+      } else if (mode === "agri_cattle") {
+        items = [
+          ["#112B26", "Düşük Büyükbaş"],
+          ["#0D9488", "Orta"],
+          ["#10B981", "Yüksek"],
+          ["#86EFAC", "Büyükbaş Liderleri"],
+        ];
+      } else if (mode === "agri_small") {
+        items = [
+          ["#1F2D18", "Düşük Küçükbaş"],
+          ["#65A30D", "Orta"],
+          ["#EAB308", "Yüksek"],
+          ["#FDE047", "Küçükbaş Liderleri"],
+        ];
       } else {
         items = [
-          ["#143322", "Düşük Ölçek"],
-          ["#15803D", "Orta"],
-          ["#22C55E", "Yüksek"],
-          ["#A3E635", "Lider İller"],
+          ["#143322", "Düşük Alan"],
+          ["#15803D", "Orta Ölçek"],
+          ["#22C55E", "Yüksek Üretim"],
+          ["#A3E635", "Lider Tarım İlleri"],
         ];
       }
     } else if (dom === "industry") {
@@ -1791,12 +1830,13 @@
       }
     }
 
-    legendEl.innerHTML = items
+    legendItemsEl.innerHTML = items
       .map(
         ([color, text]) =>
           `<span class="legend-item"><span class="legend-swatch" style="background:${color}"></span>${esc(text)}</span>`
       )
       .join("");
+    updateLayerInfoContent();
   }
 
   // Orijinal Enerji fonksiyonlarını koruyarak Sarmala (Zero-Regression)
@@ -1854,6 +1894,7 @@
   renderLegend = function () {
     if (state.activeDomain === "energy") {
       origRenderLegend();
+      updateLayerInfoContent();
       return;
     }
     renderSectorLegend();
@@ -2124,11 +2165,44 @@
         panelEl.querySelectorAll(".donut-segment[data-dash]").forEach((seg) => {
           seg.style.strokeDasharray = seg.getAttribute("data-dash");
         });
-        panelEl.querySelectorAll(".breakdown-fill[data-width]").forEach((bar) => {
+        panelEl.querySelectorAll(".breakdown-fill[data-width], .agri-balance-seg[data-width]").forEach((bar) => {
           bar.style.width = bar.getAttribute("data-width");
         });
       });
     });
+  }
+
+  function computeAgriBalance(ag) {
+    const nsAg = (SECT.nationalSummaries && SECT.nationalSummaries.agriculture) || {};
+    const avgArea = (nsAg.totalAgriAreaHa || 23183035) / 81;
+    const avgLsu = ((nsAg.totalCattle || 17708985) + (nsAg.totalSmallRuminant || 57874318) * 0.1) / 81;
+    const provArea = Math.max(0, Number(ag.totalAgriAreaHa) || 0);
+    const provLsu = Math.max(0, (Number(ag.cattleCount) || 0) + (Number(ag.smallRuminantCount) || 0) * 0.1);
+    const rCrop = provArea / (avgArea || 1);
+    const rLive = provLsu / (avgLsu || 1);
+    const denom = rCrop + rLive || 1;
+    const cropPct = Math.round((rCrop / denom) * 100);
+    return { cropPct, livestockPct: 100 - cropPct };
+  }
+
+  function buildAgriBalanceCardHtml(ag) {
+    const { cropPct, livestockPct } = computeAgriBalance(ag);
+    return `
+      <section class="section-card agri-balance-card stagger-block stagger-2" aria-label="Tarım ve Hayvancılık Dengesi">
+        <div class="agri-balance-head">
+          <h3 class="section-card-title">Tarım–Hayvancılık Dengesi</h3>
+          <span class="agri-balance-summary">%${cropPct} Bitkisel Üretim · %${livestockPct} Hayvancılık</span>
+        </div>
+        <div class="agri-balance-track" role="img" aria-label="%${cropPct} Bitkisel Üretim, %${livestockPct} Hayvancılık">
+          <div class="agri-balance-seg agri-balance-seg--crop" data-width="${cropPct}%"></div>
+          <div class="agri-balance-seg agri-balance-seg--livestock" data-width="${livestockPct}%"></div>
+        </div>
+        <div class="agri-balance-foot">
+          <span class="agri-balance-legend"><span class="legend-swatch" style="background:#22C55E"></span>Bitkisel (%${cropPct}) · ${fmtInt(ag.totalAgriAreaHa)} ha</span>
+          <span class="agri-balance-legend"><span class="legend-swatch" style="background:#F59E0B"></span>Hayvancılık (%${livestockPct}) · ${fmtInt((ag.cattleCount || 0) + (ag.smallRuminantCount || 0))} baş</span>
+        </div>
+      </section>
+    `;
   }
 
   renderOverviewPanel = function () {
@@ -2381,6 +2455,8 @@
       tags = t.highlights || [];
     }
 
+    const balanceHtml = dom === "agriculture" ? buildAgriBalanceCardHtml(sp.agriculture) : "";
+
     panelEl.innerHTML = `
       <div class="province-header stagger-block stagger-1">
         <div class="province-title-row">
@@ -2413,6 +2489,8 @@
           )
           .join("")}
       </div>
+
+      ${balanceHtml}
 
       ${donutHtml}
 
@@ -2496,10 +2574,6 @@
     if (subEl && ds.institutions) {
       subEl.textContent = `Kaynak (${ds.period}): ${ds.institutions.slice(0, 2).join(" & ")} + Bölgesel Veri Platformu`;
     }
-    const bannerText = document.getElementById("active-source-text");
-    if (bannerText && ds.institutions) {
-      bannerText.textContent = `${ds.institutions.join(" · ")} (${ds.period})`;
-    }
 
     if (!metricsEl) return;
     let chips = [];
@@ -2550,6 +2624,38 @@
       .join("");
   }
 
+  function syncAgriSubSwitchFromLayer(layerVal) {
+    let nextSub = "general";
+    if (layerVal === "agri_area") {
+      nextSub = "crop";
+    } else if (layerVal === "agri_livestock" || layerVal === "agri_cattle" || layerVal === "agri_small") {
+      nextSub = "livestock";
+    }
+    state.agriSubMode = nextSub;
+    const agriSubEl = document.getElementById("agri-subswitch");
+    if (!agriSubEl) return;
+    agriSubEl.querySelectorAll(".agri-sub-btn").forEach((btn) => {
+      const active = btn.getAttribute("data-agri-mode") === nextSub;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function setAgriSubMode(subMode) {
+    state.agriSubMode = subMode;
+    const layerMap = {
+      general: "agri_spec",
+      crop: "agri_area",
+      livestock: "agri_livestock",
+    };
+    const nextLayer = layerMap[subMode] || "agri_spec";
+    state.layerMode = nextLayer;
+    DOMAIN_LAYER_MEMORY.agriculture = nextLayer;
+    if (layerSelect) layerSelect.value = nextLayer;
+    syncAgriSubSwitchFromLayer(nextLayer);
+    updateMapVisuals();
+  }
+
   function switchDomain(domain) {
     if (!DOMAIN_META[domain]) return;
     state.activeDomain = domain;
@@ -2571,6 +2677,15 @@
       .join("");
     state.layerMode = DOMAIN_LAYER_MEMORY[domain] || layers[0].value;
     layerSelect.value = state.layerMode;
+
+    // Tarım 3'lü alt geçiş yalnızca Tarım modunda görünür
+    const agriSubEl = document.getElementById("agri-subswitch");
+    if (agriSubEl) {
+      agriSubEl.hidden = domain !== "agriculture";
+      if (domain === "agriculture") {
+        syncAgriSubSwitchFromLayer(state.layerMode);
+      }
+    }
 
     // Mega pins yalnızca Enerji modunda gösterilir
     const pinsWrap = document.getElementById("mega-pins-wrap");
@@ -2998,9 +3113,184 @@
     });
   }
 
+  /* =====================================================================
+     HARİTA KATMANI BİLGİLENDİRME BALONU (LAYER INFO POPOVER)
+     ===================================================================== */
+  const LAYER_INFO_MAP = {
+    dominant: {
+      title: "Baskın Enerji Kaynağı",
+      body: "Her ilde kurulu güç (MW) bakımından en yüksek paya sahip enerji kaynağını gösterir. İllerin doğal kaynak eğilimini (hidro, güneş, rüzgâr, termik veya jeotermal) tek bakışta ortaya koyar.",
+    },
+    capacity: {
+      title: "Kurulu Güç Yoğunluğu (MW)",
+      body: "İllerin toplam lisanslı ve lisanssız elektrik kurulu gücünü megavat (MW) cinsinden derecelendirir. Koyu ve kehribar tonlar ulusal şebekeye en yüksek kapasite sağlayan illeri gösterir.",
+    },
+    renewable: {
+      title: "Yenilenebilir Enerji Payı (%)",
+      body: "İl toplam kurulu gücü içinde hidroelektrik, güneş, rüzgâr, jeotermal ve biyokütle kaynaklarının yüzdelik payını ölçer. Yeşil tonlar temiz enerji ağırlığını, kırmızıya dönen tonlar fosil yakıt yoğunluğunu ifade eder.",
+    },
+    sustainability: {
+      title: "Sürdürülebilirlik Skoru (0–100)",
+      body: "Yenilenebilir enerji payı, düşük yaşam döngüsü karbon salım yoğunluğu ve kaynak çeşitliliği ölçütlerinden türetilen 0–100 arası bileşik sürdürülebilirlik değerlendirme puanıdır.",
+    },
+    pop_density: {
+      title: "Nüfus Yoğunluğu (kişi/km²)",
+      body: "TÜİK 2025 ADNKS nüfusunun il yüzölçümüne bölünmesiyle elde edilen km² başına kişi sayısını logaritmik renk ölçeğiyle gösterir.",
+    },
+    pop_total: {
+      title: "Toplam İl Nüfusu (2025)",
+      body: "31 Aralık 2025 tarihli Adrese Dayalı Nüfus Kayıt Sistemi (ADNKS) kesin sonuçlarına göre illerin toplam nüfus büyüklüklerini karşılaştırır.",
+    },
+    pop_growth: {
+      title: "Yıllık Nüfus Artış Hızı (‰)",
+      body: "İllerin bir önceki yıla göre binde (‰) cinsinden net nüfus artış veya azalış hızını ölçer. Yeşil tonlar hızlı nüfus artışını, turuncu tonlar nüfus kaybını gösterir.",
+    },
+    median_age: {
+      title: "Ortanca Yaş Profili (Yıl)",
+      body: "İl nüfusunu yaş sırasına göre tam ikiye bölen ortanca yaşı gösterir; genç ve yaşlı demografik bölgeleri ayırt etmeye yarar.",
+    },
+    agri_spec: {
+      title: "Tarımsal Uzmanlaşma Profili",
+      body: "İllerin iklim ve üretim deseni temelinde öne çıkan beş ana tarım kuşağını (Tahıl & Endüstri, Meyvecilik/Bağ, Örtü Altı/Turunçgil, Fındık/Çay ve Mera/Hayvancılık) sınıflandırır.",
+    },
+    agri_area: {
+      title: "Bitkisel Üretim & Tarım Alanı (Hektar)",
+      body: "TÜİK ve TOB 2025 verilerine göre ekilen tarla, meyve bahçesi, sebze ve nadas dâhil toplam işlenen tarım alanının (ha) iller arası ölçeğini gösterir.",
+    },
+    agri_livestock: {
+      title: "Hayvancılık Yoğunluğu (Büyükbaş + Küçükbaş)",
+      body: "İllerin büyükbaş ve küçükbaş hayvan varlığını Büyükbaş Hayvan Birimi ağırlığıyla (1 büyükbaş + 0,1 küçükbaş) birleştirerek toplam hayvansal üretim yoğunluğunu ölçer.",
+    },
+    agri_cattle: {
+      title: "Büyükbaş Hayvan Varlığı",
+      body: "TÜİK 2025 hayvancılık istatistiklerine göre illerdeki sığır ve manda sayısını gösterir; süt ve besi hayvancılığı merkezlerini öne çıkarır.",
+    },
+    agri_small: {
+      title: "Küçükbaş Hayvan Varlığı",
+      body: "TÜİK 2025 hayvancılık istatistiklerine göre illerdeki koyun ve keçi varlığını gösterir; yayla ve mera hayvancılığının güçlü olduğu illeri vurgular.",
+    },
+    ind_sege: {
+      title: "SEGE-2025 Gelişmişlik Kademesi",
+      body: "T.C. Sanayi ve Teknoloji Bakanlığı Sosyo-Ekonomik Gelişmişlik Sıralaması (SEGE-2025) kapsamında 81 ili 1.'den 6. gelişmişlik kademesine kadar sınıflandırır.",
+    },
+    ind_gdp: {
+      title: "Kişi Başına İl GSYH ($ · 2025)",
+      body: "TÜİK 2025 İl Bazında GSYH verilerine göre ilde üretilen toplam ekonomik katma değerin kişi başına ABD doları ($) karşılığını gösterir.",
+    },
+    ind_export: {
+      title: "İl İhracat Hacmi (Milyon $)",
+      body: "Ticaret Bakanlığı ve TİM 2025 faaliyet illerine göre ihracat rakamları üzerinden illerin yıllık dış satım büyüklüğünü logaritmik ölçekle kıyaslar.",
+    },
+    ind_osb: {
+      title: "OSB İstihdamı (Kişi)",
+      body: "OSBÜK ve Bölgesel Veri Platformu kayıtlarına göre illerdeki Organize Sanayi Bölgelerinde fiilen çalışan toplam istihdam büyüklüğünü gösterir.",
+    },
+    tour_type: {
+      title: "Turizm Tipolojisi",
+      body: "İllerin baskın turizm kimliğini (Kıyı & Deniz, Kültür/UNESCO, Termal & Sağlık, Doğa/Yayla/Kış ve Gastronomi & İnanç) kategorize eder.",
+    },
+    tour_nights: {
+      title: "Toplam Geceleme (2025 KTB)",
+      body: "Kültür ve Turizm Bakanlığı belgeli konaklama tesislerinde 2025 yılında gerçekleşen toplam yerli ve yabancı geceleme hacmini logaritmik ölçekle gösterir.",
+    },
+    tour_foreign: {
+      title: "Yabancı Ziyaretçi Payı (%)",
+      body: "İldeki konaklama tesislerinde gerçekleşen toplam gecelemelerin yüzde kaçının yabancı ziyaretçilerden oluştuğunu ölçer.",
+    },
+    tour_beds: {
+      title: "Bakanlık Belgeli Yatak Kapasitesi",
+      body: "KTB Yatırım ve İşletmeler Genel Müdürlüğü verilerine göre illerdeki aktif belgeli konaklama tesislerinin toplam yatak arzını gösterir.",
+    },
+  };
+
+  function updateLayerInfoContent() {
+    const titleEl = document.getElementById("layer-info-title");
+    const bodyEl = document.getElementById("layer-info-body");
+    if (!titleEl || !bodyEl) return;
+
+    if (state.activeDomain === "energy" && state.sourceFilter !== "all" && SOURCE_META[state.sourceFilter]) {
+      const m = SOURCE_META[state.sourceFilter];
+      titleEl.textContent = `${m.label} Filtresi`;
+      bodyEl.textContent = `Harita şu anda tüm illerde yalnızca ${m.label} kurulu gücünün (MW) göreli yoğunluğunu ve bu kaynağa sahip illeri vurgulamaktadır.`;
+      return;
+    }
+
+    const info = LAYER_INFO_MAP[state.layerMode] || {
+      title: "Harita Katmanı",
+      body: "Seçili tematik katman 81 ilin resmî istatistiklere dayalı göreli dağılımını göstermektedir.",
+    };
+    titleEl.textContent = info.title;
+    bodyEl.textContent = info.body;
+  }
+
+  function initLayerInfoPopover() {
+    const wrapEl = document.getElementById("legend-info-wrap");
+    const btnEl = document.getElementById("legend-info-btn");
+    const popoverEl = document.getElementById("layer-info-popover");
+    const closeEl = document.getElementById("layer-info-close");
+    if (!wrapEl || !btnEl || !popoverEl) return;
+
+    let isPinned = false;
+
+    function openPopover(pinned) {
+      if (pinned) isPinned = true;
+      updateLayerInfoContent();
+      popoverEl.hidden = false;
+      btnEl.setAttribute("aria-expanded", "true");
+      const legendRect = legendEl ? legendEl.getBoundingClientRect() : null;
+      popoverEl.classList.toggle("align-left", Boolean(legendRect && legendRect.width < 340));
+    }
+
+    function closePopover() {
+      isPinned = false;
+      popoverEl.hidden = true;
+      btnEl.setAttribute("aria-expanded", "false");
+    }
+
+    wrapEl.addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType === "touch") return;
+      if (!isPinned) openPopover(false);
+    });
+
+    wrapEl.addEventListener("pointerleave", (ev) => {
+      if (ev.pointerType === "touch") return;
+      if (!isPinned) closePopover();
+    });
+
+    btnEl.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (isPinned && !popoverEl.hidden) {
+        closePopover();
+      } else {
+        openPopover(true);
+      }
+    });
+
+    if (closeEl) {
+      closeEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        closePopover();
+      });
+    }
+
+    document.addEventListener("click", (ev) => {
+      if (!popoverEl.hidden && !ev.target.closest("#map-legend")) {
+        closePopover();
+      }
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !popoverEl.hidden) {
+        closePopover();
+      }
+    });
+  }
+
   // Başlat
   initMap();
   initMultiSearch();
+  initLayerInfoPopover();
+  updateLayerInfoContent();
   renderOverviewPanel();
   renderSourcesView();
   renderDataSourcesView();
