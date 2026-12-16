@@ -1399,7 +1399,7 @@
     const themeIcon = document.getElementById("theme-icon");
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     themeToggle.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      const current = document.documentElement.getAttribute("data-theme") || "light";
       const next = current === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       themeIcon.textContent = next === "dark" ? "☀️" : "🌙";
