@@ -18,13 +18,17 @@ Türkiye'nin **81 ilini** kapsayan etkileşimli çok katmanlı coğrafi bilgi ve
 - **İl Detay İçi 5'li Sekme Geçişi & Birleşik Arama:** Seçili il kartı içinden anında 5 alan arasında geçiş yapabilir; il, plaka, santral, tarım ürünü, sanayi kolu veya turizm noktasına göre arama yapabilirsiniz.
 - **Çok Sektörlü İl Karşılaştırma & Veri Kaynakları Sekmesi:** İki ili `Tümü (Özet)` veya tekil sektörlerde yan yana kıyaslayın; her kategoriye ait güncel kurum ve dönem bilgilerini `Veri Kaynakları` sekmesinde inceleyin.
 
-## Güncel Resmî Veri Kaynakları
+## Güncel Resmî Veri Kaynakları ve Dönem Açıklaması (Aralık 2026 İtibarıyla)
 
-- **Enerji:** T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ Kurulu Güç Raporları (Kasım 2026: `128.560 MW`, `45.811` santral, `%63,2` yenilenebilir) ve EPDK Elektrik Piyasası Sektör Raporları (Eylül 2026).
-- **Nüfus & Demografi:** TÜİK Adrese Dayalı Nüfus Kayıt Sistemi (2025 ADNKS — `86.092.168` kişi, ortanca yaş `34,9`), NVİGM ve T.C. Sanayi ve Teknoloji Bakanlığı Kalkınma Ajansları Genel Müdürlüğü Bölgesel Veri Platformu (`dakaveri.tr`).
-- **Tarım & Hayvancılık:** TÜİK Bitkisel ve Hayvansal Üretim İstatistikleri (2025), T.C. Tarım ve Orman Bakanlığı (`23,18 M ha` işlenen tarım alanı, `17,71 M` büyükbaş, `57,87 M` küçükbaş) ve Bölgesel Veri Platformu (`dakaveri.tr`).
-- **Sanayi & Ekonomi:** TÜİK 2025 İl Bazında GSYH (Aralık 2026 yayımı — `714.682 TL` / `18.103 $`), Sanayi ve Teknoloji Bakanlığı SEGE-2025, OSBÜK (`371 OSB`), Ticaret Bakanlığı / TİM (`273,4 Milyar $` ihracat) ve Bölgesel Veri Platformu (`dakaveri.tr`).
-- **Turizm & Kültür:** T.C. Kültür ve Turizm Bakanlığı Yatırım ve İşletmeler Genel Müdürlüğü (YİGM 2025 Konaklama İstatistikleri — `252,3 M` izlenen geceleme, `1,94 M` Bakanlık belgeli yatak), TÜİK ve Bölgesel Veri Platformu (`dakaveri.tr`).
+Uygulamadaki bazı göstergelerde **2025** tarihinin görünmesinin sebebi, ilgili resmî kurumların il bazlı tam yıl kesin istatistiklerini bir yıl gecikmeli yayımlamasıdır (2026 yılı tam verileri 2027 içinde açıklanacaktır):
+
+| Kategori | Kullanılan Resmî Veri & Dönem | Yayım / Güncellik Açıklaması |
+| :--- | :--- | :--- |
+| **⚡ Enerji & Santraller** | **TEİAŞ Kasım 2026** (`128.560 MW`, `45.811` santral, `%63,2` yenilenebilir), **EPDK Eylül 2026** (lisanssız GES), **ETKB 2025** yıllık üretim payları | Kurulu güç aylık yayımlandığı için **Kasım 2026** esas alınmıştır; yıllık üretim dağılımında ise 2026 henüz tamamlanmadığından **2025 tam yıl kesin** payları yer alır. |
+| **👥 Nüfus & Demografi** | **TÜİK ADNKS 2025** (Bülten No: 53899 — `86.092.168` kişi, ortanca yaş `34,9`), **NVİGM** & **Bölgesel Veri Platformu (`dakaveri.tr`)** | TÜİK, 31 Aralık referanslı il nüfuslarını her yılın Şubat ayında açıklar. **9 Şubat 2026**'da yayımlanan bu seri mevcut en güncel kesin veridir (2026 nüfusu Şubat 2027'de yayımlanacaktır). |
+| **🏭 Sanayi & Ekonomi** | **TÜİK 2025 İl Bazında GSYH** (Bülten No: 58162 — `714.682 TL` / `18.103 $`), **STB SEGE-2025**, **OSBÜK** (`371 OSB`), **Ticaret Bak. / TİM 2025** (`273,4 Milyar $`) & **`dakaveri.tr`** | İl Bazında GSYH her yıl Aralık ayında bir önceki yıl için yayımlanır (**9 Aralık 2026** tarihli en son bültendir). İhracatta tam yıl il kıyası için 2025 kesin serisi kullanılmıştır. |
+| **🌾 Tarım & Hayvancılık** | **TÜİK & TOB 2025 Yıllık Kesin** (Bülten No: 58015 — `23,18 M ha` işlenen alan, `17,71 M` büyükbaş, `57,87 M` küçükbaş) & **`dakaveri.tr`** | 2026 yılı için yayımlanan *Bitkisel Üretim 2. Tahmini* (23 Ekim 2026) ulusal tahmindir; il bazlı tam seri 2025'tir. Hayvancılıkta ise **Haziran 2026** ara dönem bülteni (17 Eylül 2026) yayımlanmış olmakla birlikte yıllık kesin seri 2025'tir (bir sonraki yıllık bülten Şubat 2027). |
+| **🏛️ Turizm & Kültür** | **KTB YİGM 2025 Yıllık Kesin** (`252,3 M` geceleme) + **2026 Kapasite** (`~1,94 M` belgeli yatak), **TÜİK** & **`dakaveri.tr`** (`arrivals2024`) | 2026 için yalnızca aylık ara bültenler (Ağustos/Eylül 2026) mevcuttur; 81 ilin tam yıl geceleme kıyası 2025 kesin bülteniyle yapılmıştır. *Konaklama Tesisi Girişi* (`arrivals2024`) alanı `dakaveri.tr` serisindeki son tam yıl olan 2024'e aittir. |
 
 ## Yerel Çalıştırma ve Veri Güncelleme
 
@@ -38,3 +42,7 @@ python3 -m http.server 8080
 python3 scripts/generate_atlas_data.py
 python3 scripts/generate_sectoral_data.py
 ```
+
+---
+
+**Hazırlayan:** Ömer Ercevahir
