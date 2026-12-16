@@ -1192,12 +1192,24 @@
       }
     }
     const titleEl = document.getElementById("app-title");
-    if (titleEl) {
+    const subEl = document.getElementById("app-subtitle");
+    if (titleEl && subEl) {
       if (view === "map") {
-        const activeMeta = typeof DOMAIN_META !== "undefined" && DOMAIN_META[state.activeDomain || "energy"];
-        titleEl.textContent = (activeMeta && activeMeta.title) || "Türkiye Enerji Kaynakları ve Sürdürülebilirlik Atlası";
+        if (typeof updateHeaderForDomain === "function") {
+          updateHeaderForDomain(state.activeDomain || "energy");
+        }
+      } else if (view === "sources") {
+        titleEl.textContent = "Türkiye Enerji Kaynakları — Avantaj & Dezavantaj Rehberi";
+        subEl.textContent = "Kaynak: T.C. Enerji ve Tabii Kaynaklar Bakanlığı (ETKB), TEİAŞ (Kasım 2026) & EPDK (Eylül 2026)";
+      } else if (view === "compare") {
+        titleEl.textContent = "Türkiye Coğrafya, Enerji ve Ekonomi Atlası";
+        subEl.textContent = "81 İl Çok Sektörlü Karşılaştırma — Enerji, Nüfus, Tarım, Sanayi & Turizm";
+      } else if (view === "datasources") {
+        titleEl.textContent = "Türkiye Coğrafya, Enerji ve Ekonomi Atlası";
+        subEl.textContent = "Resmî Kurum Veri Kaynakları, Güncellik Dönemleri & Bölgesel Veri Platformu (dakaveri.tr)";
       } else {
-        titleEl.textContent = "Türkiye Çok Sektörlü Coğrafya, Enerji ve Sürdürülebilirlik Atlası";
+        titleEl.textContent = "Türkiye Coğrafya, Enerji ve Ekonomi Atlası";
+        subEl.textContent = "81 İl · Enerji, Nüfus, Tarım, Sanayi & Turizm — Kaynak: ETKB, TEİAŞ, EPDK, TÜİK, STB (dakaveri.tr), TOB & KTB";
       }
     }
   }
