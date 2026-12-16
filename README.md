@@ -42,7 +42,3 @@ python3 -m http.server 8080
 python3 scripts/generate_atlas_data.py
 python3 scripts/generate_sectoral_data.py
 ```
-
----
-
-**Hazırlayan:** Ömer Ercevahir
