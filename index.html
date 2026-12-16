@@ -193,6 +193,48 @@
             <!-- Yüzer Harita Tooltip -->
             <div id="map-tooltip" class="map-tooltip" hidden></div>
 
+            <!-- Kenara İtilebilir Çapraz Sektör Analizi Çekmecesi -->
+            <aside id="cross-drawer" class="cross-drawer" aria-label="Sektörler Arası Çapraz Analiz">
+              <button
+                type="button"
+                id="cross-drawer-mobile-bar"
+                class="cross-drawer-mobile-bar"
+                aria-expanded="false"
+                aria-controls="cross-drawer-panel"
+              >
+                <span class="cross-mobile-label">🔗 Sektörler Arası Çapraz Analiz <span id="cross-mobile-scope" class="cross-scope-pill">Türkiye</span></span>
+                <span id="cross-mobile-chevron" class="cross-mobile-chevron" aria-hidden="true">▴</span>
+              </button>
+
+              <div id="cross-drawer-panel" class="cross-drawer-panel">
+                <div class="cross-drawer-head">
+                  <div class="cross-head-titles">
+                    <span class="cross-head-kicker">🔗 Çapraz Sektör Analizi</span>
+                    <strong id="cross-drawer-scope">Türkiye Geneli (81 İl)</strong>
+                  </div>
+                  <button
+                    type="button"
+                    id="cross-drawer-close"
+                    class="cross-drawer-close"
+                    title="Kenara İt / Kapat"
+                    aria-label="Çapraz analiz çekmecesini kapat"
+                  >«</button>
+                </div>
+                <div id="cross-drawer-body" class="cross-drawer-body"></div>
+              </div>
+
+              <button
+                type="button"
+                id="cross-drawer-tab"
+                class="cross-drawer-tab"
+                aria-expanded="false"
+                aria-controls="cross-drawer-panel"
+                title="Sektörler Arası Çapraz Analiz"
+              >
+                <span class="cross-tab-text">🔗 Çapraz Analiz</span>
+              </button>
+            </aside>
+
             <!-- Dinamik Harita Lejantı ve Katman Açıklama Balonu -->
             <div id="map-legend" class="map-legend" aria-label="Harita Renk Açıklaması">
               <div id="map-legend-items" class="map-legend-items"></div>

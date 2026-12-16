@@ -2114,6 +2114,9 @@
         if (sub && sub !== state.panelDomain) {
           state.panelDomain = sub;
           renderProvinceDetail(provinceObj);
+          if (typeof renderCrossAnalysisDrawer === "function") {
+            renderCrossAnalysisDrawer();
+          }
         }
       });
     });
@@ -2222,6 +2225,9 @@
     if (!panelEl) return;
     if (state.activeDomain === "energy") {
       origRenderOverviewPanel();
+      if (typeof renderCrossAnalysisDrawer === "function") {
+        renderCrossAnalysisDrawer();
+      }
       return;
     }
 
@@ -2341,6 +2347,9 @@
         selectProvince(btn.getAttribute("data-prov"), true);
       });
     });
+    if (typeof renderCrossAnalysisDrawer === "function") {
+      renderCrossAnalysisDrawer();
+    }
   };
 
   renderProvinceDetail = function (p) {
@@ -2564,6 +2573,9 @@
       state.panelDomain = state.activeDomain;
     }
     origSelectProvince(name, centerOnMap);
+    if (typeof renderCrossAnalysisDrawer === "function") {
+      renderCrossAnalysisDrawer();
+    }
   };
 
   function setSectorFilter(val) {
@@ -2744,6 +2756,9 @@
       renderProvinceDetail(provinceMap.get(state.selectedProvince));
     } else {
       renderOverviewPanel();
+    }
+    if (typeof renderCrossAnalysisDrawer === "function") {
+      renderCrossAnalysisDrawer();
     }
   }
 
@@ -3298,10 +3313,593 @@
     });
   }
 
+  // ============================================================================
+  // KENARA İTİLEBİLİR 5 SEKTÖRLÜ ÇAPRAZ ANALİZ MOTORU & ÇEKMECE
+  // ============================================================================
+  const CROSS_STORAGE_KEY = "tr_atlas_cross_drawer_open";
+  const CROSS_DOMAIN_ORDER = ["energy", "population", "agriculture", "industry", "tourism"];
+  let crossPercentilesCache = null;
+
+  function computePercentileMap(entries, getter) {
+    const valid = entries
+      .map((item) => ({ name: item.name, val: Number(getter(item)) }))
+      .filter((item) => Number.isFinite(item.val));
+    const n = valid.length;
+    const out = new Map();
+    if (n === 0) return out;
+    if (n === 1) {
+      out.set(valid[0].name, 50);
+      return out;
+    }
+    valid.sort((a, b) => a.val - b.val);
+    let i = 0;
+    while (i < n) {
+      let j = i;
+      while (j + 1 < n && valid[j + 1].val === valid[i].val) {
+        j += 1;
+      }
+      const avgRank = (i + j) / 2;
+      const pct = Math.max(0, Math.min(100, Math.round((avgRank / (n - 1)) * 100)));
+      for (let k = i; k <= j; k += 1) {
+        out.set(valid[k].name, pct);
+      }
+      i = j + 1;
+    }
+    return out;
+  }
+
+  function getCrossPercentiles() {
+    if (crossPercentilesCache) return crossPercentilesCache;
+
+    const entries = ATLAS.provinces.map((p) => ({
+      name: p.name,
+      p,
+      sp: getSectProv(p.name) || {},
+    }));
+
+    const pTotalMW = computePercentileMap(entries, (e) => e.p.totalMW || 0);
+    const pRenewMW = computePercentileMap(entries, (e) => e.p.renewableMW || 0);
+    const pRenewShare = computePercentileMap(entries, (e) => e.p.renewableShare || 0);
+    const pFossilMW = computePercentileMap(
+      entries,
+      (e) => (e.p.breakdown?.coal || 0) + (e.p.breakdown?.gas || 0)
+    );
+    const pSolarMW = computePercentileMap(entries, (e) => e.p.breakdown?.solar || 0);
+    const pHydroMW = computePercentileMap(entries, (e) => e.p.breakdown?.hydro || 0);
+    const pGeoMW = computePercentileMap(entries, (e) => e.p.breakdown?.geothermal || 0);
+    const pCleanAgriMW = computePercentileMap(
+      entries,
+      (e) =>
+        (e.p.breakdown?.solar || 0) +
+        (e.p.breakdown?.hydro || 0) +
+        (e.p.breakdown?.geothermal || 0)
+    );
+
+    const pPopTotal = computePercentileMap(entries, (e) => e.sp.population?.totalPopulation || 0);
+    const pPopDensity = computePercentileMap(entries, (e) => e.sp.population?.popDensity || 0);
+    const pPopGrowth = computePercentileMap(entries, (e) => e.sp.population?.popGrowthRate ?? 0);
+    const pNetMig = computePercentileMap(entries, (e) => e.sp.population?.netMigrationRate ?? 0);
+    const pYouthPct = computePercentileMap(entries, (e) => e.sp.population?.youthPct || 0);
+
+    const pAgriArea = computePercentileMap(entries, (e) => e.sp.agriculture?.totalAgriAreaHa || 0);
+    const pCattle = computePercentileMap(entries, (e) => e.sp.agriculture?.cattleCount || 0);
+    const pSmallRum = computePercentileMap(entries, (e) => e.sp.agriculture?.smallRuminantCount || 0);
+
+    const pSege = computePercentileMap(entries, (e) => 82 - (e.sp.industry?.segeRank || 81));
+    const pGdp = computePercentileMap(entries, (e) => e.sp.industry?.gdpPerCapitaUSD || 0);
+    const pExport = computePercentileMap(entries, (e) => e.sp.industry?.exportMillionUSD || 0);
+    const pOsbEmp = computePercentileMap(entries, (e) => e.sp.industry?.osbEmployment || 0);
+    const pIndShare = computePercentileMap(entries, (e) => e.sp.industry?.industrySharePct || 0);
+    const pIndElec = computePercentileMap(entries, (e) => e.sp.industry?.industrialElecMWh || 0);
+
+    const pNights = computePercentileMap(entries, (e) => e.sp.tourism?.totalNights || 0);
+    const pBeds = computePercentileMap(entries, (e) => e.sp.tourism?.bedCapacity || 0);
+    const pForeignShare = computePercentileMap(entries, (e) => e.sp.tourism?.foreignSharePct || 0);
+
+    const compEnergy = computePercentileMap(
+      entries,
+      (e) => 0.65 * (pTotalMW.get(e.name) || 0) + 0.35 * (pRenewMW.get(e.name) || 0)
+    );
+    const compPop = computePercentileMap(
+      entries,
+      (e) =>
+        0.45 * (pPopTotal.get(e.name) || 0) +
+        0.35 * (pPopDensity.get(e.name) || 0) +
+        0.2 * (pPopGrowth.get(e.name) || 0)
+    );
+    const compAgri = computePercentileMap(
+      entries,
+      (e) =>
+        0.4 * (pAgriArea.get(e.name) || 0) +
+        0.3 * (pCattle.get(e.name) || 0) +
+        0.3 * (pSmallRum.get(e.name) || 0)
+    );
+    const compInd = computePercentileMap(
+      entries,
+      (e) =>
+        0.3 * (pSege.get(e.name) || 0) +
+        0.25 * (pExport.get(e.name) || 0) +
+        0.25 * (pOsbEmp.get(e.name) || 0) +
+        0.2 * (pGdp.get(e.name) || 0)
+    );
+    const compTour = computePercentileMap(
+      entries,
+      (e) =>
+        0.5 * (pNights.get(e.name) || 0) +
+        0.3 * (pBeds.get(e.name) || 0) +
+        0.2 * (pForeignShare.get(e.name) || 0)
+    );
+
+    const byProvince = new Map();
+    entries.forEach(({ name }) => {
+      byProvince.set(name, {
+        scores: {
+          energy: compEnergy.get(name) ?? 0,
+          population: compPop.get(name) ?? 0,
+          agriculture: compAgri.get(name) ?? 0,
+          industry: compInd.get(name) ?? 0,
+          tourism: compTour.get(name) ?? 0,
+        },
+        sub: {
+          mw: pTotalMW.get(name) ?? 0,
+          renewMW: pRenewMW.get(name) ?? 0,
+          renewShare: pRenewShare.get(name) ?? 0,
+          fossilMW: pFossilMW.get(name) ?? 0,
+          solarMW: pSolarMW.get(name) ?? 0,
+          hydroMW: pHydroMW.get(name) ?? 0,
+          geoMW: pGeoMW.get(name) ?? 0,
+          cleanAgriMW: pCleanAgriMW.get(name) ?? 0,
+          popTotal: pPopTotal.get(name) ?? 0,
+          popDensity: pPopDensity.get(name) ?? 0,
+          popGrowth: pPopGrowth.get(name) ?? 0,
+          netMig: pNetMig.get(name) ?? 0,
+          youthPct: pYouthPct.get(name) ?? 0,
+          agriArea: pAgriArea.get(name) ?? 0,
+          cattle: pCattle.get(name) ?? 0,
+          smallRum: pSmallRum.get(name) ?? 0,
+          sege: pSege.get(name) ?? 0,
+          gdp: pGdp.get(name) ?? 0,
+          exportUSD: pExport.get(name) ?? 0,
+          osbEmp: pOsbEmp.get(name) ?? 0,
+          indShare: pIndShare.get(name) ?? 0,
+          indElec: pIndElec.get(name) ?? 0,
+          nights: pNights.get(name) ?? 0,
+          beds: pBeds.get(name) ?? 0,
+          foreignShare: pForeignShare.get(name) ?? 0,
+        },
+      });
+    });
+
+    crossPercentilesCache = byProvince;
+    return crossPercentilesCache;
+  }
+
+  function prioritizeCrossInsights(candidates, focusDomain) {
+    const clean = candidates.filter(Boolean);
+    clean.sort((a, b) => {
+      const aExact = a.sectors[0] === focusDomain ? 2 : a.sectors.includes(focusDomain) ? 1 : 0;
+      const bExact = b.sectors[0] === focusDomain ? 2 : b.sectors.includes(focusDomain) ? 1 : 0;
+      if (bExact !== aExact) return bExact - aExact;
+      return b.strength - a.strength;
+    });
+    return clean.slice(0, 2);
+  }
+
+  function buildProvinceCrossInsights(name, focusDomain) {
+    const p = provinceMap.get(name);
+    const sp = getSectProv(name);
+    const pctData = getCrossPercentiles().get(name);
+    if (!p || !sp || !pctData) return [];
+
+    const { scores, sub } = pctData;
+    const pop = sp.population || {};
+    const agri = sp.agriculture || {};
+    const ind = sp.industry || {};
+    const tour = sp.tourism || {};
+
+    const coalMW = p.breakdown?.coal || 0;
+    const gasMW = p.breakdown?.gas || 0;
+    const fossilMW = coalMW + gasMW;
+    const solarMW = p.breakdown?.solar || 0;
+    const hydroMW = p.breakdown?.hydro || 0;
+    const geoMW = p.breakdown?.geothermal || 0;
+    const livestockTotal = (agri.cattleCount || 0) + (agri.smallRuminantCount || 0);
+
+    const candidates = [];
+
+    // Eksen (a): Sanayi <-> Nüfus
+    if (
+      scores.industry >= 64 &&
+      ind.osbEmployment >= 3000 &&
+      ind.industrySharePct >= 15 &&
+      sub.popDensity >= 65 &&
+      (sub.popGrowth >= 55 || sub.netMig >= 55)
+    ) {
+      candidates.push({
+        id: "ind_pop",
+        sectors: ["industry", "population"],
+        axisLabel: "Sanayi ↔ Nüfus",
+        axisColor: DOMAIN_META.industry.accent,
+        strength: (scores.industry + scores.population) / 2 + 8,
+        title: "Sanayi Çekimi Nüfus Yoğunluğunu ve Artışı Besliyor",
+        text: `${fmtInt(ind.osbEmployment)} OSB istihdamı ve ${fmtDec(ind.exportMillionUSD, 1)} mn $ ihracat gücü (SEGE #${ind.segeRank}), km²'ye ${fmtInt(pop.popDensity)} kişilik yoğunluk ve ${fmtSign(pop.popGrowthRate, 1)}‰ yıllık artışla işgücü çekimini sürdürüyor.`,
+      });
+    } else if (sub.youthPct >= 72 && sub.popTotal >= 45 && scores.industry <= 35) {
+      candidates.push({
+        id: "ind_pop",
+        sectors: ["population", "industry"],
+        axisLabel: "Nüfus ↔ Sanayi",
+        axisColor: DOMAIN_META.population.accent,
+        strength: (sub.youthPct + (100 - scores.industry)) / 2 + 4,
+        title: "Genç Demografiye Karşın Sanayi Kapasitesi Sınırlı",
+        text: `Genç nüfus oranının %${fmtDec(pop.youthPct, 1)} (ortanca yaş ${fmtDec(pop.medianAge, 1)}) düzeyinde seyretmesine karşın ${fmtInt(ind.osbEmployment)} OSB istihdamı ve SEGE #${ind.segeRank} konumu emek yoğun sanayi açığına işaret ediyor.`,
+      });
+    } else if (scores.industry >= 62 && ind.osbEmployment >= 3000 && (sub.popGrowth <= 28 || sub.youthPct <= 25)) {
+      candidates.push({
+        id: "ind_pop",
+        sectors: ["industry", "population"],
+        axisLabel: "Sanayi ↔ Nüfus",
+        axisColor: DOMAIN_META.industry.accent,
+        strength: (scores.industry + (100 - sub.popGrowth)) / 2,
+        title: "Güçlü Sanayide Demografik Yavaşlama ve İşgücü Baskısı",
+        text: `İl GSYH içinde %${fmtDec(ind.industrySharePct, 1)} sanayi payı ve ${fmtInt(ind.osbEmployment)} OSB istihdamına rağmen ${fmtSign(pop.popGrowthRate, 1)}‰ nüfus seyri (%${fmtDec(pop.youthPct, 1)} genç) orta vadede nitelikli işgücü kısıtı yaratabilir.`,
+      });
+    }
+
+    // Eksen (b): Tarım <-> Enerji
+    if (scores.agriculture >= 65 && sub.cleanAgriMW >= 65) {
+      let cleanNote = "";
+      if (geoMW >= 150) {
+        cleanNote = `${fmtInt(geoMW)} MW jeotermal (JES) kapasitesi kaskad seracılık ve kurutma fırsatı sunarken re-enjeksiyon disiplini tarım toprakları için kritik önem taşır.`;
+      } else if (hydroMW >= 400 && solarMW >= 200) {
+        cleanNote = `${fmtInt(hydroMW)} MW HES sulama düzenlemesini, ${fmtInt(solarMW)} MW GES ise marjinal/çatı alanlarda temiz tarımsal elektrik üretimini destekliyor.`;
+      } else if (solarMW >= 350) {
+        cleanNote = `${fmtInt(solarMW)} MW güneş (GES) kapasitesi yüksek ışınımlı platolarda tarımsal sulama pik yükünü karşılarken verimli tarım alanlarıyla arazi dengesi gözetiliyor.`;
+      } else {
+        cleanNote = `${fmtInt(hydroMW + solarMW)} MW temiz HES/GES gücü havza su ve arazi kullanımında tarım sektörüyle doğrudan etkileşim içinde çalışıyor.`;
+      }
+      candidates.push({
+        id: "agri_energy",
+        sectors: ["agriculture", "energy"],
+        axisLabel: "Tarım ↔ Enerji",
+        axisColor: DOMAIN_META.agriculture.accent,
+        strength: (scores.agriculture + sub.cleanAgriMW) / 2 + 5,
+        title: "Tarımsal Üretim ile Temiz Enerji Kaynak Sinerjisi",
+        text: `${fmtInt(agri.totalAgriAreaHa)} ha işlenen alan ve ${fmtInt(livestockTotal)} baş hayvan varlığı bulunan ilde, ${cleanNote}`,
+      });
+    } else if (scores.agriculture >= 75 && sub.cleanAgriMW <= 32 && p.totalMW < 400) {
+      candidates.push({
+        id: "agri_energy",
+        sectors: ["agriculture", "energy"],
+        axisLabel: "Tarım ↔ Enerji",
+        axisColor: DOMAIN_META.agriculture.accent,
+        strength: (scores.agriculture + (100 - sub.cleanAgriMW)) / 2,
+        title: "Güçlü Tarım-Hayvancılık Tabanında Atıl Biyogaz ve GES Potansiyeli",
+        text: `${fmtInt(agri.totalAgriAreaHa)} ha tarım alanı ve ${fmtInt(livestockTotal)} büyükbaş-küçükbaş varlığına karşın ${fmtInt(solarMW)} MW GES ile toplam ${fmtInt(p.totalMW)} MW kurulu güç, gübre biyogazı ve tarımsal öz tüketim fırsatını öne çıkarıyor.`,
+      });
+    }
+
+    // Eksen (c): Turizm <-> Sanayi / Enerji
+    if (
+      scores.tourism >= 68 &&
+      (coalMW >= 300 || (fossilMW >= 1000 && scores.industry >= 70 && ind.industrySharePct >= 18))
+    ) {
+      const fossilDetail =
+        coalMW >= 300
+          ? `${fmtInt(coalMW)} MW kömür (${fmtInt(fossilMW)} MW toplam fosil)`
+          : `${fmtInt(fossilMW)} MW doğalgaz/fosil kurulu güç ve %${fmtDec(ind.industrySharePct, 1)} sanayi payı`;
+      candidates.push({
+        id: "tour_ind_energy",
+        sectors: ["tourism", "industry", "energy"],
+        axisLabel: "Turizm ↔ Sanayi / Enerji",
+        axisColor: DOMAIN_META.tourism.accent,
+        strength: (scores.tourism + Math.max(sub.fossilMW, scores.industry)) / 2 + 4,
+        title: "Yoğun Turizm Kapasitesi ile Fosil / Sanayi Arazi Dengesi",
+        text: `Yıllık ${fmtInt(tour.totalNights)} geceleme ve ${fmtInt(tour.bedCapacity)} belgeli yatak kapasitesi, ildeki ${fossilDetail} yoğunluğuyla kıyı, hava kalitesi ve arazi paylaşımında ekolojik denge yönetimi gerektiriyor.`,
+      });
+    } else if (
+      scores.tourism >= 68 &&
+      coalMW === 0 &&
+      (p.renewableShare >= 60 || ind.industrySharePct <= 18)
+    ) {
+      const indClause =
+        ind.industrySharePct <= 18
+          ? `%${fmtDec(ind.industrySharePct, 1)} düzeyindeki düşük sanayi ağırlığıyla`
+          : `kömürsüz üretimi (%${fmtDec(ind.industrySharePct, 1)} sanayi payı) ile`;
+      candidates.push({
+        id: "tour_ind_energy",
+        sectors: ["tourism", "energy", "industry"],
+        axisLabel: "Turizm ↔ Enerji / Sanayi",
+        axisColor: DOMAIN_META.tourism.accent,
+        strength: (scores.tourism + p.renewableShare) / 2,
+        title: "Hizmet & Turizm Odaklı Yapıda Düşük Karbon Uyum Avantajı",
+        text: `${fmtInt(tour.totalNights)} geceleme (%${fmtDec(tour.foreignSharePct, 1)} yabancı payı) üreten turizm ekonomisi, %${fmtDec(p.renewableShare, 1)} yenilenebilir enerji payı ve ${indClause} doğal çekiciliğini koruyor.`,
+      });
+    }
+
+    // Eksen (d): Enerji <-> Sanayi
+    if (scores.industry >= 68 && p.totalMW >= 1100 && p.renewableShare >= 48) {
+      candidates.push({
+        id: "energy_ind",
+        sectors: ["energy", "industry"],
+        axisLabel: "Enerji ↔ Sanayi",
+        axisColor: DOMAIN_META.energy.accent,
+        strength: (scores.industry + p.renewableShare) / 2 + 6,
+        title: "İhracatçı Sanayiye Yeşil Enerji Rekabetçiliği (SKDM Avantajı)",
+        text: `${fmtDec(ind.exportMillionUSD, 1)} mn $ ihracat ve ${fmtInt(ind.industrialElecMWh)} MWh sanayi tüketimi üreten il, ${fmtInt(p.totalMW)} MW kurulu güçte yenilenebilir payını %${fmtDec(p.renewableShare, 1)} seviyesinde tutarak AB Sınırda Karbon uyumunu güçlendiriyor.`,
+      });
+    } else if ((scores.industry >= 64 || sub.indElec >= 75) && fossilMW >= 700 && p.renewableShare < 42) {
+      candidates.push({
+        id: "energy_ind",
+        sectors: ["energy", "industry"],
+        axisLabel: "Enerji ↔ Sanayi",
+        axisColor: DOMAIN_META.energy.accent,
+        strength: (Math.max(scores.industry, sub.indElec) + (100 - p.renewableShare)) / 2 + 5,
+        title: "Yüksek Sanayi Talebinde Fosil Ağırlıklı Şebeke Bağımlılığı",
+        text: `${fmtDec(ind.exportMillionUSD, 1)} mn $ ihracat ve ${fmtInt(ind.industrialElecMWh)} MWh sanayi elektrik talebine karşın %${fmtDec(p.renewableShare, 1)} yenilenebilir (${fmtInt(fossilMW)} MW fosil) payı, sanayi çatı GES ve yeşil PPA dönüşümünü stratejik kılıyor.`,
+      });
+    } else if (scores.industry >= 68 && p.totalMW < 900) {
+      candidates.push({
+        id: "energy_ind",
+        sectors: ["industry", "energy"],
+        axisLabel: "Enerji ↔ Sanayi",
+        axisColor: DOMAIN_META.energy.accent,
+        strength: (scores.industry + (100 - sub.mw)) / 2 + 2,
+        title: "Güçlü Sanayi Kümesine Karşın Sınırlı Yerel Üretim Kapasitesi",
+        text: `${fmtInt(ind.osbEmployment)} OSB istihdamı ve ${fmtInt(ind.industrialElecMWh)} MWh sanayi talebine rağmen yerel ${fmtInt(p.totalMW)} MW kurulu güç tüketimi tek başına karşılayamıyor; il şebekede net alıcı konumunda.`,
+      });
+    } else if (p.renewableMW >= 1200 && p.renewableShare >= 85 && scores.industry <= 48) {
+      candidates.push({
+        id: "energy_ind",
+        sectors: ["energy", "industry"],
+        axisLabel: "Enerji ↔ Sanayi",
+        axisColor: DOMAIN_META.energy.accent,
+        strength: (sub.renewMW + (100 - scores.industry)) / 2 + 3,
+        title: "Düşük Sanayi Yüküne Karşın Ulusal Şebekeye Temiz Güç İhracı",
+        text: `${fmtInt(ind.industrialElecMWh)} MWh düzeyindeki sınırlı sanayi tüketimine karşılık %${fmtDec(p.renewableShare, 1)} yenilenebilir paylı ${fmtInt(p.totalMW)} MW kurulu güç, ili büyük metropol ve OSB havzalarının temiz enerji tedarikçisine dönüştürüyor.`,
+      });
+    }
+
+    return prioritizeCrossInsights(candidates, focusDomain);
+  }
+
+  function buildNationalCrossInsights(focusDomain) {
+    const ns = ATLAS.nationalStats || {};
+    const popS = SECT.nationalSummaries?.population || {};
+    const agriS = SECT.nationalSummaries?.agriculture || {};
+    const indS = SECT.nationalSummaries?.industry || {};
+    const tourS = SECT.nationalSummaries?.tourism || {};
+
+    const candidates = [
+      {
+        id: "energy_ind",
+        sectors: ["energy", "industry"],
+        axisLabel: "Enerji ↔ Sanayi",
+        axisColor: DOMAIN_META.energy.accent,
+        strength: 95,
+        title: "128,6 GW Şebeke Dönüşümü ve 273,4 Mr $ Sanayi İhracatı",
+        text: `Ulusal kurulu güçte %${fmtDec(ns.renewableSharePct, 1)} (${fmtInt(ns.renewableTotalMW)} MW) yenilenebilir ve %${fmtDec(ns.domesticSharePct, 1)} yerli payı, ${fmtInt(indS.totalOSBCount)} OSB ve ${fmtDec(indS.totalExportBillionUSD, 1)} milyar $ ihracatın karbon ayak izini düşürme yarışında temel kaldıraçtır.`,
+      },
+      {
+        id: "ind_pop",
+        sectors: ["industry", "population"],
+        axisLabel: "Sanayi ↔ Nüfus",
+        axisColor: DOMAIN_META.industry.accent,
+        strength: 93,
+        title: "Yüksek Kentleşme ile OSB İstihdamının Bölgesel Kutuplaşması",
+        text: `${fmtInt(popS.totalPopulation)} nüfusun %${fmtDec(popS.urbanRatePct, 1)}'inin kentlerde yoğunlaştığı Türkiye'de, kişi başı ${fmtInt(indS.gdpPerCapitaUSD)} $ GSYH ve yüksek teknoloji imalatı Marmara-Ankara-Ege koridorunda demografik çekim yaratmaktadır.`,
+      },
+      {
+        id: "agri_energy",
+        sectors: ["agriculture", "energy"],
+        axisLabel: "Tarım ↔ Enerji",
+        axisColor: DOMAIN_META.agriculture.accent,
+        strength: 91,
+        title: "23,2 Mn Ha Tarım Havzalarında GES ve HES Sinerjisi",
+        text: `${fmtInt(agriS.totalAgriAreaHa)} ha işlenen alan ve 75,6 milyon büyükbaş-küçükbaş varlığı; 29.422 MW GES (26.076 MW lisanssız) ve 32.301 MW HES ile sulama enerjisi ve marjinal arazi yönetiminde doğrudan kesişir.`,
+      },
+      {
+        id: "tour_ind_energy",
+        sectors: ["tourism", "industry", "energy"],
+        axisLabel: "Turizm ↔ Sanayi / Enerji",
+        axisColor: DOMAIN_META.tourism.accent,
+        strength: 89,
+        title: "1,94 Mn Turizm Yatak Kapasitesi ve Ekolojik Arazi Dengesi",
+        text: `Bakanlık belgeli ~1,94 milyon yatak ve 252,3 milyon takip edilen geceleme yoğunluğunun Batı/Güney kıyılarında kümelenmesi; termik santral emisyonları ve ağır sanayiyle kıyı/doğa koruma dengesini zorunlu kılar.`,
+      },
+    ];
+
+    return prioritizeCrossInsights(candidates, focusDomain);
+  }
+
+  function setCrossDrawerOpen(open, persist = true) {
+    const drawerEl = document.getElementById("cross-drawer");
+    const mapStageEl = document.getElementById("map-stage");
+    const tabBtn = document.getElementById("cross-drawer-tab");
+    const mobileBar = document.getElementById("cross-drawer-mobile-bar");
+    const chevronEl = document.getElementById("cross-mobile-chevron");
+    if (!drawerEl) return;
+
+    drawerEl.classList.toggle("is-open", open);
+    if (mapStageEl) mapStageEl.classList.toggle("is-cross-open", open);
+    if (tabBtn) tabBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (mobileBar) mobileBar.setAttribute("aria-expanded", open ? "true" : "false");
+    if (chevronEl) chevronEl.textContent = open ? "▾" : "▴";
+
+    if (persist) {
+      try {
+        localStorage.setItem(CROSS_STORAGE_KEY, open ? "1" : "0");
+      } catch (_err) {
+        // storage kısıtlıysa sessiz geç
+      }
+    }
+  }
+
+  function renderCrossAnalysisDrawer() {
+    const bodyEl = document.getElementById("cross-drawer-body");
+    const scopeEl = document.getElementById("cross-drawer-scope");
+    const mobileScopeEl = document.getElementById("cross-mobile-scope");
+    if (!bodyEl) return;
+
+    const focusDomain = state.selectedProvince ? state.panelDomain : state.activeDomain;
+
+    if (state.selectedProvince && provinceMap.has(state.selectedProvince)) {
+      const p = provinceMap.get(state.selectedProvince);
+      const pctData = getCrossPercentiles().get(p.name);
+      if (scopeEl) scopeEl.textContent = `${p.name} (${p.plate}) · ${p.region}`;
+      if (mobileScopeEl) mobileScopeEl.textContent = p.name;
+
+      const orderedDomains = [
+        focusDomain,
+        ...CROSS_DOMAIN_ORDER.filter((d) => d !== focusDomain),
+      ];
+
+      const scoresHtml = orderedDomains
+        .map((dom) => {
+          const meta = DOMAIN_META[dom];
+          const val = pctData?.scores?.[dom] ?? 0;
+          const isPrimary = dom === focusDomain;
+          return `
+            <div class="cross-score-row ${isPrimary ? "is-primary" : ""}">
+              <div class="cross-score-meta">
+                <span>${meta.icon} ${esc(meta.short)}</span>
+                <strong>%${val} dilim</strong>
+              </div>
+              <div class="cross-score-track">
+                <div class="cross-score-fill" style="width:${Math.max(4, val)}%;background:${meta.accent}"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const insights = buildProvinceCrossInsights(p.name, focusDomain);
+      const insightsHtml = insights.length
+        ? `<div class="cross-insights-list">${insights
+            .map(
+              (ins) => `
+                <article class="cross-insight-card" style="--axis-color:${ins.axisColor}">
+                  <span class="cross-axis-badge">${esc(ins.axisLabel)}</span>
+                  <h4 class="cross-insight-title">${esc(ins.title)}</h4>
+                  <p class="cross-insight-text">${esc(ins.text)}</p>
+                </article>
+              `
+            )
+            .join("")}</div>`
+        : `<div class="cross-empty-note">${esc(p.name)} ili 5 sektörde 81 il geneline göre dengeli/orta yoğunluklu bir profil sergiliyor; belirgin bir sektörler arası kutuplaşma veya yapısal darboğaz tespit edilmedi.</div>`;
+
+      bodyEl.innerHTML = `
+        <div class="cross-scores-card">
+          <div class="cross-scores-title">
+            <span>5 Sektör 81 İl Yüzdeliği</span>
+            <span class="cross-scope-pill">${esc(DOMAIN_META[focusDomain].short)} Öncelikli</span>
+          </div>
+          <div class="cross-scores-list">${scoresHtml}</div>
+        </div>
+        ${insightsHtml}
+      `;
+      return;
+    }
+
+    // Türkiye geneli özeti
+    if (scopeEl) scopeEl.textContent = "Türkiye Geneli · 81 İl";
+    if (mobileScopeEl) mobileScopeEl.textContent = "Türkiye Geneli";
+
+    const ns = ATLAS.nationalStats || {};
+    const popS = SECT.nationalSummaries?.population || {};
+    const agriS = SECT.nationalSummaries?.agriculture || {};
+    const indS = SECT.nationalSummaries?.industry || {};
+    const tourS = SECT.nationalSummaries?.tourism || {};
+
+    const natRows = {
+      energy: { metric: `${fmtInt(ns.officialTotalMW)} MW (%${fmtDec(ns.renewableSharePct, 1)} YEK)`, bar: 86 },
+      population: { metric: `${fmtDec((popS.totalPopulation || 0) / 1e6, 2)} Mn · %${fmtDec(popS.urbanRatePct, 1)} Kent`, bar: 84 },
+      agriculture: { metric: `${fmtDec((agriS.totalAgriAreaHa || 0) / 1e6, 2)} Mn ha Tarım`, bar: 80 },
+      industry: { metric: `${fmtDec(indS.totalExportBillionUSD, 1)} Mr $ · ${fmtInt(indS.totalOSBCount)} OSB`, bar: 88 },
+      tourism: { metric: `${fmtDec(tourS.officialLicensedBedsMillion, 2)} Mn Yatak`, bar: 82 },
+    };
+
+    const orderedNat = [focusDomain, ...CROSS_DOMAIN_ORDER.filter((d) => d !== focusDomain)];
+    const natScoresHtml = orderedNat
+      .map((dom) => {
+        const meta = DOMAIN_META[dom];
+        const info = natRows[dom];
+        return `
+          <div class="cross-score-row ${dom === focusDomain ? "is-primary" : ""}">
+            <div class="cross-score-meta">
+              <span>${meta.icon} ${esc(meta.short)}</span>
+              <strong>${esc(info.metric)}</strong>
+            </div>
+            <div class="cross-score-track">
+              <div class="cross-score-fill" style="width:${info.bar}%;background:${meta.accent}"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const natInsights = buildNationalCrossInsights(focusDomain);
+    bodyEl.innerHTML = `
+      <div class="cross-scores-card">
+        <div class="cross-scores-title">
+          <span>5 Sektör Ulusal Ölçek</span>
+          <span class="cross-scope-pill">${esc(DOMAIN_META[focusDomain].short)} Öncelikli</span>
+        </div>
+        <div class="cross-scores-list">${natScoresHtml}</div>
+      </div>
+      <div class="cross-insights-list">
+        ${natInsights
+          .map(
+            (ins) => `
+              <article class="cross-insight-card" style="--axis-color:${ins.axisColor}">
+                <span class="cross-axis-badge">${esc(ins.axisLabel)}</span>
+                <h4 class="cross-insight-title">${esc(ins.title)}</h4>
+                <p class="cross-insight-text">${esc(ins.text)}</p>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function initCrossAnalysisDrawer() {
+    const drawerEl = document.getElementById("cross-drawer");
+    const tabBtn = document.getElementById("cross-drawer-tab");
+    const closeBtn = document.getElementById("cross-drawer-close");
+    const mobileBar = document.getElementById("cross-drawer-mobile-bar");
+    const panelEl = document.getElementById("cross-drawer-panel");
+    if (!drawerEl) return;
+
+    let initialOpen = false;
+    try {
+      initialOpen = localStorage.getItem(CROSS_STORAGE_KEY) === "1";
+    } catch (_err) {
+      initialOpen = false;
+    }
+
+    setCrossDrawerOpen(initialOpen, false);
+    renderCrossAnalysisDrawer();
+
+    const toggleDrawer = () => {
+      setCrossDrawerOpen(!drawerEl.classList.contains("is-open"), true);
+    };
+
+    if (tabBtn) tabBtn.addEventListener("click", toggleDrawer);
+    if (mobileBar) mobileBar.addEventListener("click", toggleDrawer);
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => setCrossDrawerOpen(false, true));
+    }
+    if (panelEl) {
+      panelEl.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
+    }
+  }
+
   // Başlat
   initMap();
   initMultiSearch();
   initLayerInfoPopover();
+  initCrossAnalysisDrawer();
   updateLayerInfoContent();
   renderOverviewPanel();
   renderSourcesView();
