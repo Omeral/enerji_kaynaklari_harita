@@ -1994,6 +1994,11 @@ html[data-theme="light"] .map-legend {
   margin: 0;
 }
 
+.footer-signature strong {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 /* --- RESPONSIVE --- */
 @media (max-width: 1180px) {
   .atlas-grid {
