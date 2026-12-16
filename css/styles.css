@@ -2733,119 +2733,103 @@ button:focus-visible,
   line-height: 1.5;
 }
 
-.welcome-carousel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.welcome-carousel-viewport {
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: linear-gradient(135deg, var(--surface-elevated) 0%, var(--surface) 100%);
-}
-
-.welcome-carousel-track {
-  display: flex;
-  transition: transform 380ms var(--ease-out-expo);
-  will-change: transform;
-}
-
-.welcome-slide {
-  flex: 0 0 100%;
-  min-width: 100%;
+.welcome-brand-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 16px;
+  gap: 8px;
 }
 
-.welcome-feat-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--w-accent, var(--accent)) 14%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--w-accent, var(--accent)) 32%, var(--border));
-  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--w-accent, var(--accent)) 45%, transparent);
-  display: flex;
+.welcome-brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+  color: var(--accent);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.55rem;
-  line-height: 1;
   flex-shrink: 0;
 }
 
-.welcome-slide-copy {
+.welcome-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.welcome-stat-cell {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.welcome-stat-cell strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.welcome-stat-cell span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.welcome-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.welcome-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.welcome-item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--w-accent, var(--accent)) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--w-accent, var(--accent)) 28%, var(--border));
+  color: var(--w-accent, var(--accent));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.welcome-item-copy {
   min-width: 0;
 }
 
-.welcome-slide-copy strong {
+.welcome-item-copy strong {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
-.welcome-slide-copy p {
+.welcome-item-copy p {
   margin: 0;
-  font-size: 0.79rem;
+  font-size: 0.77rem;
   color: var(--text-muted);
-  line-height: 1.48;
-}
-
-.welcome-carousel-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 2px;
-}
-
-.welcome-nav-btn {
-  appearance: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-elevated);
-  color: var(--text-muted);
-  font-size: 1.05rem;
-  line-height: 1;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-.welcome-nav-btn:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.welcome-dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.welcome-dot {
-  appearance: none;
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: var(--border-strong);
-  cursor: pointer;
-  transition: width 220ms var(--ease-out-expo), background-color 200ms ease;
-}
-
-.welcome-dot.is-active {
-  width: 22px;
-  background: var(--accent);
+  line-height: 1.45;
 }
 
 .share-link-btn.is-copied {
@@ -2920,9 +2904,5 @@ html[data-theme="light"] .share-link-btn.is-copied {
   .welcome-modal-backdrop,
   .welcome-modal-card {
     animation: none;
-  }
-
-  .welcome-carousel-track {
-    transition: none;
   }
 }

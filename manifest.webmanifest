@@ -1,0 +1,33 @@
+{
+  "name": "Türkiye Coğrafya, Enerji ve Ekonomi Atlası",
+  "short_name": "Coğrafya Atlası",
+  "description": "Coğrafya ve fizik öğretmenleri, öğrenciler ve araştırmacılar için 81 il düzeyinde etkileşimli Enerji, Nüfus, Tarım, Sanayi ve Turizm atlası.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F1F5F9",
+  "theme_color": "#F1F5F9",
+  "lang": "tr",
+  "categories": ["education", "reference", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

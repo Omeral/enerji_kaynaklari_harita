@@ -4178,67 +4178,10 @@
     }
     if (dismissed) return;
 
-    // Karusel kontrolü
-    const carousel = document.getElementById("welcome-carousel");
-    const track = document.getElementById("welcome-carousel-track");
-    const prevBtn = document.getElementById("welcome-prev");
-    const nextBtn = document.getElementById("welcome-next");
-    const dots = Array.from(modal.querySelectorAll(".welcome-dot"));
-    const slideCount = dots.length || 3;
-    let currentSlide = 0;
-    let autoTimer = null;
-
-    function goToSlide(idx) {
-      currentSlide = (idx + slideCount) % slideCount;
-      if (track) {
-        track.style.transform = `translateX(-${currentSlide * 100}%)`;
-      }
-      dots.forEach((dot, i) => {
-        const active = i === currentSlide;
-        dot.classList.toggle("is-active", active);
-        dot.setAttribute("aria-selected", active ? "true" : "false");
-      });
-    }
-
-    function stopAuto() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-      }
-    }
-
-    function startAuto() {
-      stopAuto();
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      autoTimer = setInterval(() => goToSlide(currentSlide + 1), 4500);
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        goToSlide(currentSlide - 1);
-        startAuto();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        goToSlide(currentSlide + 1);
-        startAuto();
-      });
-    }
-    dots.forEach((dot) => {
-      dot.addEventListener("click", () => {
-        const idx = parseInt(dot.getAttribute("data-slide") || "0", 10);
-        goToSlide(idx);
-        startAuto();
-      });
-    });
-    if (carousel) {
-      carousel.addEventListener("mouseenter", stopAuto);
-      carousel.addEventListener("mouseleave", startAuto);
-    }
+    const previouslyFocused = document.activeElement;
+    const focusables = [closeX, dontShowBtn, closeBtn].filter(Boolean);
 
     function closeModal(persist) {
-      stopAuto();
       if (persist) {
         try {
           window.localStorage.setItem(STORAGE_KEY, "1");
@@ -4248,16 +4191,26 @@
       }
       modal.hidden = true;
       document.removeEventListener("keydown", onKeyDown);
+      if (previouslyFocused && typeof previouslyFocused.focus === "function") {
+        previouslyFocused.focus();
+      }
     }
 
     function onKeyDown(ev) {
-      if (ev.key === "Escape") closeModal(false);
-      else if (ev.key === "ArrowLeft") {
-        goToSlide(currentSlide - 1);
-        startAuto();
-      } else if (ev.key === "ArrowRight") {
-        goToSlide(currentSlide + 1);
-        startAuto();
+      if (ev.key === "Escape") {
+        closeModal(false);
+        return;
+      }
+      if (ev.key === "Tab" && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
       }
     }
 
@@ -4269,10 +4222,17 @@
     });
     document.addEventListener("keydown", onKeyDown);
 
-    goToSlide(0);
     modal.hidden = false;
-    startAuto();
     if (closeBtn) closeBtn.focus();
+  }
+
+  function registerServiceWorker() {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {
+        // SW kaydı yerel file:// veya kısıtlı ortamlarda sessizce atlanır
+      });
+    });
   }
 
   renderSourcesView();
@@ -4281,4 +4241,5 @@
   bindEvents();
   restoreStateFromUrl();
   initWelcomeModal();
+  registerServiceWorker();
 })();
