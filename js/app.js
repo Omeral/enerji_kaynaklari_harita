@@ -637,6 +637,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="panel-action-btn" id="btn-back-overview" title="Türkiye Özetine Dön">← Özet</button>
           <button type="button" class="panel-action-btn" id="btn-send-compare" title="Karşılaştırma sekmesinde aç">Karşılaştır</button>
+          <button type="button" class="panel-action-btn share-link-btn" data-share-url title="Mevcut görünüm bağlantısını panoya kopyala">🔗 Paylaş</button>
         </div>
       </div>
 
@@ -805,6 +806,7 @@
       updateMapVisuals();
       renderOverviewPanel();
       resetMapZoom();
+      syncUrlState();
     });
 
     document.getElementById("btn-send-compare")?.addEventListener("click", () => {
@@ -838,6 +840,7 @@
     if (window.innerWidth <= 1180 && detailPanelEl) {
       detailPanelEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    syncUrlState();
   }
 
   // Filtreler ve Arama
@@ -1026,19 +1029,22 @@
     selA.addEventListener("change", () => {
       state.compareA = selA.value;
       renderCompareCards();
+      syncUrlState();
     });
     selB.addEventListener("change", () => {
       state.compareB = selB.value;
       renderCompareCards();
+      syncUrlState();
     });
 
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
+    document.querySelectorAll(".preset-btn[data-a]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.compareA = btn.getAttribute("data-a");
         state.compareB = btn.getAttribute("data-b");
         selA.value = state.compareA;
         selB.value = state.compareB;
         renderCompareCards();
+        syncUrlState();
       });
     });
 
@@ -1212,6 +1218,7 @@
         subEl.textContent = "81 İl · Enerji, Nüfus, Tarım, Sanayi & Turizm — Kaynak: ETKB, TEİAŞ, EPDK, TÜİK, STB (dakaveri.tr), TOB & KTB";
       }
     }
+    syncUrlState();
   }
 
   // Olay Dinleyicileri
@@ -1326,6 +1333,7 @@
     regionSelect.addEventListener("change", () => {
       state.regionFilter = regionSelect.value;
       updateMapVisuals();
+      syncUrlState();
     });
 
     layerSelect.addEventListener("change", () => {
@@ -1337,6 +1345,7 @@
         syncAgriSubSwitchFromLayer(state.layerMode);
       }
       updateMapVisuals();
+      syncUrlState();
     });
 
     megaPinsToggle.addEventListener("change", () => {
@@ -1386,8 +1395,16 @@
           b.setAttribute("aria-selected", active ? "true" : "false");
         });
         renderCompareCards();
+        syncUrlState();
       });
     }
+
+    // Paylaş / Bağlantıyı Kopyala butonları (delegated)
+    document.addEventListener("click", (ev) => {
+      const shareBtn = ev.target.closest("[data-share-url]");
+      if (!shareBtn) return;
+      copyCurrentUrl(shareBtn);
+    });
 
     // Sekme Navigasyonu
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -2492,6 +2509,7 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="panel-action-btn" id="sect-compare-btn" title="Bu ili karşılaştır">⚖️ Karşılaştır</button>
+          <button type="button" class="panel-action-btn share-link-btn" data-share-url title="Mevcut görünüm bağlantısını panoya kopyala">🔗 Paylaş</button>
           <button type="button" class="panel-action-btn" id="sect-back-overview">← Özet</button>
         </div>
       </div>
@@ -2563,6 +2581,7 @@
           el.classList.remove("is-selected");
         });
         renderOverviewPanel();
+        syncUrlState();
       });
     }
   };
@@ -2678,6 +2697,7 @@
     if (layerSelect) layerSelect.value = nextLayer;
     syncAgriSubSwitchFromLayer(nextLayer);
     updateMapVisuals();
+    syncUrlState();
   }
 
   function switchDomain(domain) {
@@ -2760,6 +2780,7 @@
     if (typeof renderCrossAnalysisDrawer === "function") {
       renderCrossAnalysisDrawer();
     }
+    syncUrlState();
   }
 
   function renderDataSourcesView() {
@@ -3902,6 +3923,245 @@
   initCrossAnalysisDrawer();
   updateLayerInfoContent();
   renderOverviewPanel();
+  /* =====================================================================
+     URL DURUM YÖNETİMİ (DEEP LINKING) & PAYLAŞIM
+     ===================================================================== */
+  const URL_VIEW_TO_SLUG = {
+    map: "harita",
+    sources: "kaynaklar",
+    compare: "karsilastir",
+    datasources: "verikaynaklari",
+  };
+  const URL_SLUG_TO_VIEW = {
+    harita: "map",
+    map: "map",
+    kaynaklar: "sources",
+    sources: "sources",
+    karsilastir: "compare",
+    compare: "compare",
+    verikaynaklari: "datasources",
+    datasources: "datasources",
+  };
+  const URL_DOMAIN_TO_SLUG = {
+    energy: "enerji",
+    population: "nufus",
+    agriculture: "tarim",
+    industry: "sanayi",
+    tourism: "turizm",
+  };
+  const URL_SLUG_TO_DOMAIN = {
+    enerji: "energy",
+    energy: "energy",
+    nufus: "population",
+    population: "population",
+    tarim: "agriculture",
+    agriculture: "agriculture",
+    sanayi: "industry",
+    industry: "industry",
+    turizm: "tourism",
+    tourism: "tourism",
+  };
+  const DEFAULT_DOMAIN_LAYER = {
+    energy: "dominant",
+    population: "pop_density",
+    agriculture: "agri_spec",
+    industry: "ind_sege",
+    tourism: "tour_type",
+  };
+
+  let _isRestoringFromUrl = false;
+
+  function findProvinceByPlate(rawPlate) {
+    if (!rawPlate) return null;
+    const cleaned = String(rawPlate).trim();
+    if (!/^\d{1,2}$/.test(cleaned)) return null;
+    const padded = cleaned.padStart(2, "0");
+    return ATLAS.provinces.find((p) => p.plate === padded) || null;
+  }
+
+  function syncUrlState() {
+    if (_isRestoringFromUrl) return;
+    if (typeof window === "undefined" || !window.history || !window.history.replaceState) return;
+    try {
+      const params = new URLSearchParams();
+      const view = state.activeView || "map";
+      if (view !== "map" && URL_VIEW_TO_SLUG[view]) {
+        params.set("gorunum", URL_VIEW_TO_SLUG[view]);
+      }
+
+      if (view === "compare") {
+        const pA = provinceMap.get(state.compareA);
+        const pB = provinceMap.get(state.compareB);
+        if (pA) params.set("il1", pA.plate);
+        if (pB) params.set("il2", pB.plate);
+        if (state.compareDomain && state.compareDomain !== "all") {
+          params.set("sektor", URL_DOMAIN_TO_SLUG[state.compareDomain] || state.compareDomain);
+        }
+      } else if (view === "map") {
+        const dom = state.activeDomain || "energy";
+        if (dom !== "energy" && URL_DOMAIN_TO_SLUG[dom]) {
+          params.set("sektor", URL_DOMAIN_TO_SLUG[dom]);
+        }
+        if (state.selectedProvince) {
+          const p = provinceMap.get(state.selectedProvince);
+          if (p) params.set("il", p.plate);
+        }
+        if (state.regionFilter && state.regionFilter !== "all") {
+          params.set("bolge", state.regionFilter);
+        }
+        const defaultLayer = DEFAULT_DOMAIN_LAYER[dom] || "dominant";
+        if (state.layerMode && state.layerMode !== defaultLayer) {
+          params.set("katman", state.layerMode);
+        }
+      }
+
+      const qs = params.toString();
+      const nextUrl = qs
+        ? `${window.location.pathname}?${qs}${window.location.hash}`
+        : `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState(null, "", nextUrl);
+    } catch (_) {
+      // ignore History API restrictions
+    }
+  }
+
+  function restoreStateFromUrl() {
+    if (typeof window === "undefined" || !window.location.search) return;
+    _isRestoringFromUrl = true;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawView = (params.get("gorunum") || "").trim().toLowerCase();
+      const rawDomain = (params.get("sektor") || "").trim().toLowerCase();
+      const rawRegion = (params.get("bolge") || "").trim();
+      const rawLayer = (params.get("katman") || "").trim();
+      const rawPlate = params.get("il");
+      const rawPlate1 = params.get("il1");
+      const rawPlate2 = params.get("il2");
+
+      const targetView = URL_SLUG_TO_VIEW[rawView] || "map";
+      const targetDomain = URL_SLUG_TO_DOMAIN[rawDomain] || null;
+
+      if (targetView === "compare") {
+        const p1 = findProvinceByPlate(rawPlate1);
+        const p2 = findProvinceByPlate(rawPlate2);
+        const selA = document.getElementById("compare-select-a");
+        const selB = document.getElementById("compare-select-b");
+        if (p1) {
+          state.compareA = p1.name;
+          if (selA) selA.value = p1.name;
+        }
+        if (p2) {
+          state.compareB = p2.name;
+          if (selB) selB.value = p2.name;
+        }
+        if (targetDomain) {
+          state.compareDomain = targetDomain;
+          const cTabs = document.getElementById("compare-domain-tabs");
+          if (cTabs) {
+            cTabs.querySelectorAll(".compare-domain-btn").forEach((b) => {
+              const active = b.getAttribute("data-cdomain") === targetDomain;
+              b.classList.toggle("is-active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+          }
+        }
+        renderCompareCards();
+        switchView("compare");
+      } else {
+        if (targetDomain && targetDomain !== state.activeDomain) {
+          switchDomain(targetDomain);
+        }
+
+        const activeDom = state.activeDomain || "energy";
+        let needsMapUpdate = false;
+
+        if (rawRegion && regionSelect) {
+          const validRegion = Array.from(regionSelect.options).some((o) => o.value === rawRegion);
+          if (validRegion) {
+            regionSelect.value = rawRegion;
+            state.regionFilter = rawRegion;
+            needsMapUpdate = true;
+          }
+        }
+
+        if (rawLayer && DOMAIN_META[activeDom]) {
+          const validLayer = DOMAIN_META[activeDom].layers.some((l) => l.value === rawLayer);
+          if (validLayer) {
+            state.layerMode = rawLayer;
+            DOMAIN_LAYER_MEMORY[activeDom] = rawLayer;
+            if (activeDom === "energy") state.energyLayerMode = rawLayer;
+            if (layerSelect) layerSelect.value = rawLayer;
+            if (activeDom === "agriculture") syncAgriSubSwitchFromLayer(rawLayer);
+            needsMapUpdate = true;
+          }
+        }
+
+        if (needsMapUpdate) {
+          updateMapVisuals();
+        }
+
+        const prov = findProvinceByPlate(rawPlate);
+        if (prov) {
+          selectProvince(prov.name, true);
+        }
+
+        if (targetView !== "map") {
+          switchView(targetView);
+        }
+      }
+    } catch (_) {
+      // Hatalı parametrelerde sessizce varsayılan görünüme düş
+    } finally {
+      _isRestoringFromUrl = false;
+      syncUrlState();
+    }
+  }
+
+  function copyCurrentUrl(btn) {
+    syncUrlState();
+    const url = window.location.href;
+    const origText = btn.getAttribute("data-orig-label") || btn.textContent;
+    btn.setAttribute("data-orig-label", origText);
+
+    function showFeedback() {
+      btn.textContent = "✓ Kopyalandı";
+      btn.classList.add("is-copied");
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => {
+        btn.textContent = btn.getAttribute("data-orig-label") || origText;
+        btn.classList.remove("is-copied");
+      }, 2000);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(url)
+        .then(showFeedback)
+        .catch(() => {
+          fallbackCopy(url, showFeedback);
+        });
+    } else {
+      fallbackCopy(url, showFeedback);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      onDone();
+    } catch (_) {
+      // ignore clipboard errors
+    }
+  }
+
   function initWelcomeModal() {
     const modal = document.getElementById("welcome-modal");
     const closeX = document.getElementById("welcome-close-x");
@@ -3918,7 +4178,67 @@
     }
     if (dismissed) return;
 
+    // Karusel kontrolü
+    const carousel = document.getElementById("welcome-carousel");
+    const track = document.getElementById("welcome-carousel-track");
+    const prevBtn = document.getElementById("welcome-prev");
+    const nextBtn = document.getElementById("welcome-next");
+    const dots = Array.from(modal.querySelectorAll(".welcome-dot"));
+    const slideCount = dots.length || 3;
+    let currentSlide = 0;
+    let autoTimer = null;
+
+    function goToSlide(idx) {
+      currentSlide = (idx + slideCount) % slideCount;
+      if (track) {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      }
+      dots.forEach((dot, i) => {
+        const active = i === currentSlide;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      autoTimer = setInterval(() => goToSlide(currentSlide + 1), 4500);
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        goToSlide(currentSlide - 1);
+        startAuto();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        goToSlide(currentSlide + 1);
+        startAuto();
+      });
+    }
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const idx = parseInt(dot.getAttribute("data-slide") || "0", 10);
+        goToSlide(idx);
+        startAuto();
+      });
+    });
+    if (carousel) {
+      carousel.addEventListener("mouseenter", stopAuto);
+      carousel.addEventListener("mouseleave", startAuto);
+    }
+
     function closeModal(persist) {
+      stopAuto();
       if (persist) {
         try {
           window.localStorage.setItem(STORAGE_KEY, "1");
@@ -3932,6 +4252,13 @@
 
     function onKeyDown(ev) {
       if (ev.key === "Escape") closeModal(false);
+      else if (ev.key === "ArrowLeft") {
+        goToSlide(currentSlide - 1);
+        startAuto();
+      } else if (ev.key === "ArrowRight") {
+        goToSlide(currentSlide + 1);
+        startAuto();
+      }
     }
 
     if (closeX) closeX.addEventListener("click", () => closeModal(false));
@@ -3942,7 +4269,9 @@
     });
     document.addEventListener("keydown", onKeyDown);
 
+    goToSlide(0);
     modal.hidden = false;
+    startAuto();
     if (closeBtn) closeBtn.focus();
   }
 
@@ -3950,5 +4279,6 @@
   renderDataSourcesView();
   initCompareView();
   bindEvents();
+  restoreStateFromUrl();
   initWelcomeModal();
 })();

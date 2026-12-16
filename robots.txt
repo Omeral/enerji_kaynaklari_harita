@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cografya-atlas.web.app/sitemap.xml
