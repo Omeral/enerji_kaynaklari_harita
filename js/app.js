@@ -3902,8 +3902,53 @@
   initCrossAnalysisDrawer();
   updateLayerInfoContent();
   renderOverviewPanel();
+  function initWelcomeModal() {
+    const modal = document.getElementById("welcome-modal");
+    const closeX = document.getElementById("welcome-close-x");
+    const closeBtn = document.getElementById("welcome-close-btn");
+    const dontShowBtn = document.getElementById("welcome-dont-show");
+    if (!modal) return;
+
+    const STORAGE_KEY = "tr_atlas_welcome_dismissed";
+    let dismissed = false;
+    try {
+      dismissed = window.localStorage.getItem(STORAGE_KEY) === "1";
+    } catch (_) {
+      dismissed = false;
+    }
+    if (dismissed) return;
+
+    function closeModal(persist) {
+      if (persist) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, "1");
+        } catch (_) {
+          // ignore storage quota/privacy errors
+        }
+      }
+      modal.hidden = true;
+      document.removeEventListener("keydown", onKeyDown);
+    }
+
+    function onKeyDown(ev) {
+      if (ev.key === "Escape") closeModal(false);
+    }
+
+    if (closeX) closeX.addEventListener("click", () => closeModal(false));
+    if (closeBtn) closeBtn.addEventListener("click", () => closeModal(false));
+    if (dontShowBtn) dontShowBtn.addEventListener("click", () => closeModal(true));
+    modal.addEventListener("click", (ev) => {
+      if (ev.target === modal) closeModal(false);
+    });
+    document.addEventListener("keydown", onKeyDown);
+
+    modal.hidden = false;
+    if (closeBtn) closeBtn.focus();
+  }
+
   renderSourcesView();
   renderDataSourcesView();
   initCompareView();
   bindEvents();
+  initWelcomeModal();
 })();

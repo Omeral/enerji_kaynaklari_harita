@@ -354,6 +354,58 @@
     </footer>
   </div>
 
+  <!-- Açılış Karşılama Diyalogu -->
+  <div
+    id="welcome-modal"
+    class="welcome-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="welcome-title"
+    aria-describedby="welcome-desc"
+    hidden
+  >
+    <div class="welcome-modal-card">
+      <div class="welcome-modal-accent" aria-hidden="true"></div>
+      <div class="welcome-modal-head">
+        <span class="welcome-kicker">81 İl · 5 Sektör · Resmî Veri</span>
+        <button type="button" id="welcome-close-x" class="welcome-close-x" aria-label="Kapat" title="Kapat">×</button>
+      </div>
+      <div class="welcome-modal-body">
+        <h2 id="welcome-title">Türkiye Coğrafya, Enerji ve Ekonomi Atlası</h2>
+        <p id="welcome-desc" class="welcome-lead">
+          Türkiye'nin 81 ilini Enerji, Nüfus, Tarım, Sanayi ve Turizm katmanlarında güncel resmî istatistiklerle etkileşimli olarak keşfedin.
+        </p>
+        <ul class="welcome-features">
+          <li>
+            <span class="welcome-feat-icon" aria-hidden="true">🗺️</span>
+            <div>
+              <strong>Etkileşimli Harita &amp; İl Kartları</strong>
+              <span>Haritada herhangi bir ile tıklayarak kurulu güç, santral ve sektörel göstergeleri inceleyin.</span>
+            </div>
+          </li>
+          <li>
+            <span class="welcome-feat-icon" aria-hidden="true">🔗</span>
+            <div>
+              <strong>Çapraz Analiz &amp; Karşılaştırma</strong>
+              <span>Sol çekmeceden 5 sektör arası ilişkileri görün veya iki ili yan yana kıyaslayın.</span>
+            </div>
+          </li>
+          <li>
+            <span class="welcome-feat-icon" aria-hidden="true">🏛️</span>
+            <div>
+              <strong>Doğrulanmış Resmî Kaynaklar</strong>
+              <span>ETKB, TEİAŞ, EPDK, TÜİK, STB ve KTB verileriyle hazırlanmıştır.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="welcome-modal-actions">
+        <button type="button" id="welcome-dont-show" class="welcome-btn welcome-btn--ghost">Tekrar Gösterme</button>
+        <button type="button" id="welcome-close-btn" class="welcome-btn welcome-btn--primary">Kapat</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/atlas-data.js"></script>
   <script src="js/sectoral-data.js"></script>
   <script src="js/app.js"></script>
