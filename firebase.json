@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "cografya-atlas",
     "public": ".",
     "ignore": [
       "firebase.json",
